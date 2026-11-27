@@ -273,6 +273,9 @@ class STS2RunEnv(gymnasium.Env):
         max_steps: int = DEFAULT_MAX_STEPS,
         max_combat_turns: int = DEFAULT_MAX_COMBAT_TURNS,
         render_mode: str | None = None,
+        act_count: int = 1, 
+        reward_shaping: bool = False, 
+        run_state: RunState = None
     ):
         super().__init__()
 
@@ -289,6 +292,9 @@ class STS2RunEnv(gymnasium.Env):
         self.max_steps = max_steps
         self.max_combat_turns = max_combat_turns
         self.render_mode = render_mode
+        self.act_count = act_count
+        self.reward_shaping = reward_shaping
+        self.run_state = run_state
 
         # Mutable state -- set during reset()
         self._mgr: RunManager | None = None
@@ -726,14 +732,14 @@ class STS2RunEnv(gymnasium.Env):
             obs[:n] = combat_obs[:n]
 
         # ---- Run-level state (20 dims) ----
-        rs = mgr.run_state
-        player = rs.player
+        self.run_state = mgr.run_state
+        player = self.run_state.player
         idx = COMBAT_OBS_SIZE
 
         # Act / floor (3)
-        obs[idx + 0] = rs.current_act_index / OBS_CURRENT_ACT_SCALE
-        obs[idx + 1] = rs.total_floor / OBS_TOTAL_FLOOR_SCALE
-        obs[idx + 2] = rs.act_floor / OBS_ACT_FLOOR_SCALE
+        obs[idx + 0] = self.run_state.current_act_index / OBS_CURRENT_ACT_SCALE
+        obs[idx + 1] = self.run_state.total_floor / OBS_TOTAL_FLOOR_SCALE
+        obs[idx + 2] = self.run_state.act_floor / OBS_ACT_FLOOR_SCALE
 
         # HP ratio, gold (2)
         obs[idx + 3] = (
@@ -743,7 +749,7 @@ class STS2RunEnv(gymnasium.Env):
 
         # Deck size, relic count (2)
         obs[idx + 5] = len(player.deck) / OBS_DECK_SIZE_SCALE
-        obs[idx + 6] = len(rs.relics) / OBS_RELIC_COUNT_SCALE
+        obs[idx + 6] = len(self.run_state.relics) / OBS_RELIC_COUNT_SCALE
 
         # Potions (2)
         num_potions = sum(1 for p in player.potions if p is not None)
@@ -756,7 +762,7 @@ class STS2RunEnv(gymnasium.Env):
         obs[idx + 9 + phase_idx] = 1.0
 
         # Ascension (1)
-        obs[idx + 17] = rs.ascension_level / OBS_ASCENSION_SCALE
+        obs[idx + 17] = self.run_state.ascension_level / OBS_ASCENSION_SCALE
 
         # is_elite, is_boss flags (2)
         room = mgr._current_room_type
