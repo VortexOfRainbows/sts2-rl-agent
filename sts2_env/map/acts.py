@@ -20,6 +20,8 @@ class ActConfig:
     weak_encounter_ids: list[str] = field(default_factory=list)
     strong_encounter_ids: list[str] = field(default_factory=list)
     event_ids: list[str] = field(default_factory=list)
+    ancient_ids: list[str] = field(default_factory=list)
+    ancient_id: str | None = None
     events_visited: int = 0
 
     def to_mutable(self) -> "ActConfig":
@@ -32,6 +34,8 @@ class ActConfig:
             weak_encounter_ids=list(self.weak_encounter_ids),
             strong_encounter_ids=list(self.strong_encounter_ids),
             event_ids=list(self.event_ids),
+            ancient_ids=list(self.ancient_ids),
+            ancient_id=self.ancient_id,
             events_visited=self.events_visited,
         )
 
@@ -45,12 +49,9 @@ class ActConfig:
 #   SlipperyBridge, StoneOfAllTime, Symbiote, TeaMaster, TheFutureOfPotions,
 #   TheLegendsWereTrue, ThisOrThat, WarHistorianRepy, WelcomeToWongos
 #
-# Ancients are NOT part of the event rotation in C#: they are
-# AncientEventModels rolled per act (Overgrowth/Underdocks: Neow;
-# Hive: Orobas (epoch-gated) / Pael / Tezcatara; Glory: Nonupeipe / Tanx /
-# Vakuu; shared ancient: Darv) and only appear at the act's Ancient map node.
-# This simulator does not implement the per-act Ancient node yet (acts 2/3
-# start directly on the map), so ancients are excluded from these pools.
+# Ancients are separate from the event rotation in C# and are selected from
+# each act's AncientEventModels (plus any shared ancients assigned to it).
+# Epoch unlock filtering for Orobas and Darv is not modeled.
 
 _SHARED_EVENT_IDS = [
     "BrainLeech", "CrystalSphere", "DollRoom", "FakeMerchant",
@@ -60,9 +61,12 @@ _SHARED_EVENT_IDS = [
     "WarHistorianRepy", "WelcomeToWongos",
 ]
 
+SHARED_ANCIENT_IDS = ["Darv"]
+
 ACT_0 = ActConfig(
     act_index=0,
     num_rooms=15,
+    ancient_ids=["Neow"],
     boss_ids=["VantomBoss", "CeremonialBeastBoss", "TheKinBoss"],
     elite_ids=["BygoneEffigyElite", "ByrdonisElite", "PhrogParasiteElite"],
     weak_encounter_ids=[
@@ -89,6 +93,7 @@ ACT_1 = ActConfig(
     act_index=1,
     num_rooms=14,  # C# Hive.BaseNumberOfRooms = 14
     num_weak_encounters=2,  # C# Hive.NumberOfWeakEncounters = 2
+    ancient_ids=["Orobas", "Pael", "Tezcatara"],
     boss_ids=["KaiserCrabBoss", "KnowledgeDemonBoss", "TheInsatiableBoss"],
     elite_ids=["DecimillipedeElite", "EntomancerElite", "InfestedPrismsElite"],
     weak_encounter_ids=[
@@ -114,6 +119,7 @@ ACT_2 = ActConfig(
     act_index=2,
     num_rooms=13,  # C# Glory.BaseNumberOfRooms = 13
     num_weak_encounters=2,  # C# Glory.NumberOfWeakEncounters = 2
+    ancient_ids=["Nonupeipe", "Tanx", "Vakuu"],
     boss_ids=["AeonglassBoss", "QueenBoss", "TestSubjectBoss"],
     elite_ids=["KnightsElite", "MechaKnightElite", "SoulNexusElite"],
     weak_encounter_ids=[

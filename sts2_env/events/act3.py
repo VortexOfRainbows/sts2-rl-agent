@@ -186,8 +186,13 @@ class Neow(EventModel):
             return []
 
         from sts2_env.relics.shop_event import ScrollBoxes
+        from sts2_env.relics.registry import create_relic_by_name
 
-        cursed_pool = list(self._CURSED_POOL)
+        cursed_pool = [
+            relic_id
+            for relic_id in self._CURSED_POOL
+            if create_relic_by_name(relic_id).is_allowed(run_state)
+        ]
         if len(run_state.players) == 1:
             cursed_pool.append(RelicId.SILVER_CRUCIBLE.name)
         rng = self.get_rng(run_state)
@@ -210,6 +215,11 @@ class Neow(EventModel):
             positive_pool.append(rng.choice([RelicId.LAVA_ROCK.name, RelicId.SMALL_CAPSULE.name]))
         positive_pool.append(rng.choice([RelicId.NUTRITIOUS_OYSTER.name, RelicId.STONE_HUMIDIFIER.name]))
         positive_pool.append(rng.choice([RelicId.NEOWS_TALISMAN.name, RelicId.POMANDER.name]))
+        positive_pool = [
+            relic_id
+            for relic_id in positive_pool
+            if create_relic_by_name(relic_id).is_allowed(run_state)
+        ]
         rng.shuffle(positive_pool)
         positives = positive_pool[:2]
         self._choices = {

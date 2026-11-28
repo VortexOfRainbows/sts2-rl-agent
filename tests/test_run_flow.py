@@ -528,11 +528,35 @@ class TestConcreteRunObjects:
         assert mgr.run_state.player.gold == 99
         assert [potion.potion_id for potion in mgr.run_state.player.held_potions()] == ["FoulPotion"]
 
-    def test_boss_relic_options_are_real_ids(self):
+    def test_boss_transition_enters_next_acts_ancient(self):
         mgr = RunManager(seed=73, character_id="Ironclad")
-        mgr._enter_boss_relic()
-        assert len(mgr._boss_relics) == 3
-        assert all(relic_id.isupper() for relic_id in mgr._boss_relics)
+        mgr.run_state.acts[1].ancient_id = "Darv"
+
+        mgr._current_room_type = RoomType.BOSS
+        mgr._after_card_reward()
+
+        assert mgr.run_state.current_act_index == 1
+        assert mgr.phase == RunManager.PHASE_EVENT
+        assert mgr._event_model.event_id == "Darv"
+        ancient_choice = mgr.get_available_actions()[0]
+        assert ancient_choice["action"] == "event_choice"
+        result = mgr.take_action(ancient_choice)
+        assert result["phase"] == RunManager.PHASE_CARD_REWARD
+
+        relic_reward = next(
+            action for action in mgr.get_available_actions()
+            if action["action"] == "pick_relic_reward"
+        )
+        relic_id = relic_reward["relic_id"]
+        mgr.take_action(relic_reward)
+        assert relic_id in mgr.run_state.player.relics
+        assert mgr.phase == RunManager.PHASE_MAP_CHOICE
+
+    def test_act_ancients_are_selected_from_their_configured_pools(self):
+        mgr = RunManager(seed=74, character_id="Ironclad")
+
+        for act in mgr.run_state.acts:
+            assert act.ancient_id in act.ancient_ids
 
     def test_rest_site_smith_uses_pending_choice_flow(self):
         mgr = RunManager(seed=75, character_id="Ironclad")

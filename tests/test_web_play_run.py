@@ -278,10 +278,11 @@ def test_web_session_can_leave_shop_from_shop_screen() -> None:
     assert state["screen"]["title"] == "Map"
 
 
-def test_web_session_can_take_boss_relic_and_enter_next_act() -> None:
+def test_web_session_shows_next_acts_ancient_after_legacy_relic_transition() -> None:
     session = RunSession()
     session.start(character="Ironclad", seed=ROOM_SCREEN_TEST_SEED)
     assert session.mgr is not None
+    session.mgr.run_state.acts[1].ancient_id = "Darv"
     session.mgr._phase = RunManager.PHASE_BOSS_RELIC
     session.mgr._boss_relics = [BOSS_RELIC_WITHOUT_FOLLOWUP_CHOICE]
 
@@ -289,8 +290,9 @@ def test_web_session_can_take_boss_relic_and_enter_next_act() -> None:
     relic_action = state["screen"]["items"][0]["action_index"]
     state = session.take_action(relic_action)
 
-    assert state["phase"] == RunManager.PHASE_MAP_CHOICE
-    assert state["screen"]["title"] == "Map"
+    assert state["phase"] == RunManager.PHASE_EVENT
+    assert state["screen"]["type"] == "event"
+    assert state["screen"]["title"] == "Darv"
     assert state["act"] == 2
     assert "Sozu" in state["relics"]
 

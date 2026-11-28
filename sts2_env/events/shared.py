@@ -2100,9 +2100,19 @@ class Tezcatara(EventModel):
 
     def generate_initial_options(self, run_state: RunState) -> list[EventOption]:
         rng = self.get_rng(run_state)
-        pool1 = [RelicId.NUTRITIOUS_SOUP.name, RelicId.VERY_HOT_COCOA.name, RelicId.YUMMY_COOKIE.name]
-        pool2 = [RelicId.BIIIG_HUG.name, RelicId.STORYBOOK.name, RelicId.SEAL_OF_GOLD.name, RelicId.TOASTY_MITTENS.name]
-        pool3 = [RelicId.GOLDEN_COMPASS.name, RelicId.PUMPKIN_CANDLE.name, RelicId.TOY_BOX.name]
+        pool1 = [RelicId.VERY_HOT_COCOA.name, RelicId.YUMMY_COOKIE.name]
+        if any(
+            card.rarity == CardRarity.BASIC and CardTag.STRIKE in card.tags
+            for card in run_state.player.deck
+        ):
+            pool1.append(RelicId.NUTRITIOUS_SOUP.name)
+        pool2 = [RelicId.BIIIG_HUG.name, RelicId.STORYBOOK.name, RelicId.TOASTY_MITTENS.name]
+        pool3 = [
+            RelicId.GOLDEN_COMPASS.name,
+            RelicId.PUMPKIN_CANDLE.name,
+            RelicId.TOY_BOX.name,
+            RelicId.SEAL_OF_GOLD.name,
+        ]
         self._choices = {
             "comfort_1": rng.choice(pool1),
             "comfort_2": rng.choice(pool2),

@@ -9,7 +9,7 @@ The run follows this lifecycle:
   3. Enter room -> phase depends on room type:
      - Monster/Elite/Boss -> COMBAT (agent plays through CombatState)
      - After combat victory -> CARD_REWARD (pick or skip)
-     - After boss victory -> BOSS_RELIC (pick one of three)
+     - After boss victory -> next act's Ancient event, then MAP_CHOICE
      - Shop -> SHOP (buy/sell/leave)
      - Rest Site -> REST_SITE (heal/smith/etc.)
      - Event -> EVENT (choose an option)
@@ -162,21 +162,6 @@ def _get_encounter_pools(act_index: int) -> dict[str, list]:
     return get_act_encounter_pools(act_index)
 
 
-_BOSS_RELIC_POOL = [
-    "ASTROLABE",
-    "BLACK_STAR",
-    "CALLING_BELL",
-    "ECTOPLASM",
-    "PANDORAS_BOX",
-    "PHILOSOPHERS_STONE",
-    "RUNIC_PYRAMID",
-    "SNECKO_EYE",
-    "SOZU",
-    "TOUCH_OF_OROBAS",
-    "VELVET_CHOKER",
-]
-
-
 # ---------------------------------------------------------------------------
 # RunManager
 # ---------------------------------------------------------------------------
@@ -195,6 +180,8 @@ class RunManager:
     PHASE_MAP_CHOICE = "MAP_CHOICE"
     PHASE_COMBAT = "COMBAT"
     PHASE_CARD_REWARD = "CARD_REWARD"
+    # Kept as a reserved phase/action slice for compatibility with existing
+    # policies and bridge replays; live runs now use act Ancient events.
     PHASE_BOSS_RELIC = "BOSS_RELIC"
     PHASE_SHOP = "SHOP"
     PHASE_REST_SITE = "REST_SITE"
@@ -698,14 +685,6 @@ class RunManager:
         self._phase = self.PHASE_CARD_REWARD
         self._advance_post_combat_rewards()
 
-    def _enter_boss_relic(self) -> None:
-        """Offer three boss relics after defeating a boss."""
-        self._phase = self.PHASE_BOSS_RELIC
-        owned = set(self._run_state.player.relics)
-        candidates = [relic_id for relic_id in _BOSS_RELIC_POOL if relic_id not in owned]
-        self._rng.shuffle(candidates)
-        self._boss_relics = candidates[:3]
-
     def _enter_shop(self) -> None:
         self._phase = self.PHASE_SHOP
         self._shop_inventory = generate_shop_inventory(self._run_state)
@@ -773,17 +752,19 @@ class RunManager:
                 EventOption(option_id="leave", label="Leave"),
             ]
 
-    def _enter_neow(self) -> None:
+    def _enter_ancient(self, event_id: str) -> None:
         self._phase = self.PHASE_EVENT
-        event = get_event(NEOW_EVENT_ID)
+        event = get_event(event_id)
+        if event is None:
+            raise ValueError(f"Unknown Ancient event: {event_id}")
         self._event_model = event
         self._event_started = False
-        if event is None:
-            self._event_options = [EventOption(option_id="leave", label="Leave")]
-            return
         event.reset_rng_for_run(self._run_state)
         event.ensure_vars_calculated(self._run_state)
         self._event_options = event.generate_initial_options(self._run_state)
+
+    def _enter_neow(self) -> None:
+        self._enter_ancient(NEOW_EVENT_ID)
 
     def _enter_treasure(self) -> None:
         self._phase = self.PHASE_TREASURE
@@ -1542,7 +1523,7 @@ class RunManager:
             self._consume_run_pending_rewards()
             return
         if self._current_room_type == RoomType.BOSS:
-            self._enter_boss_relic()
+            self._transition_next_act()
         else:
             self._enter_map_choice()
 
@@ -2067,7 +2048,12 @@ class RunManager:
             # Run completed (all acts cleared)
             self._phase = self.PHASE_RUN_OVER
         else:
-            self._enter_map_choice()
+            ancient_id = self._run_state.current_act.ancient_id
+            if ancient_id is None:
+                raise ValueError(
+                    f"No Ancient configured for act {self._run_state.current_act_index}"
+                )
+            self._enter_ancient(ancient_id)
 
     # ------------------------------------------------------------------
     # Summary / debug

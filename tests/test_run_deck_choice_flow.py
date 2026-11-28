@@ -757,6 +757,7 @@ def test_shop_buy_relic_with_multi_choice_resumes_shop_after_confirm():
 def test_boss_relic_pick_with_deck_choice_resumes_to_next_act_after_confirm():
     mgr = RunManager(seed=805, character_id="Ironclad")
     starting_act = mgr.run_state.current_act_index
+    mgr.run_state.acts[starting_act + 1].ancient_id = "Darv"
     mgr._phase = RunManager.PHASE_BOSS_RELIC
     mgr._boss_relics = ["BEAUTIFUL_BRACELET"]
 
@@ -771,7 +772,8 @@ def test_boss_relic_pick_with_deck_choice_resumes_to_next_act_after_confirm():
     mgr.take_action({"action": "choose", "index": 2})
     final = mgr.take_action({"action": "confirm_choice"})
 
-    assert final["phase"] == RunManager.PHASE_MAP_CHOICE
+    assert final["phase"] == RunManager.PHASE_EVENT
+    assert mgr._event_model.event_id == "Darv"
     assert mgr.run_state.current_act_index == starting_act + 1
     assert mgr.run_state.pending_choice is None
 

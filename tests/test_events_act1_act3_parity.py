@@ -120,6 +120,7 @@ def test_neow_positive_pool_offers_scroll_boxes_when_bundles_are_possible_and_sk
     event.generate_initial_options(run_state)
     cursed_pool = recorder.choice_seqs[0]
     assert RelicId.SILVER_CRUCIBLE.name in cursed_pool  # single player
+    assert RelicId.WINGED_BOOTS.name in (recorder.shuffled_positive_pool or [])
     assert RelicId.SCROLL_BOXES.name not in cursed_pool
     assert RelicId.SCROLL_BOXES.name in (recorder.shuffled_positive_pool or [])
 

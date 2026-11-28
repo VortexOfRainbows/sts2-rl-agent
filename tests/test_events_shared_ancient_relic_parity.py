@@ -364,16 +364,47 @@ def test_punch_off_and_spirit_grafter_apply_curses_rewards_and_card_removal_dama
 def test_tezcatara_and_vakuu_relic_selection_tracks_pool_rolls():
     tez_state = _make_run_state(616)
     tezcatara = Tezcatara()
-    tezcatara.rng = _ChoiceLastRng()
+    tez_rng = _RecordingChoiceLastRng()
+    tezcatara.rng = tez_rng
     tezcatara.generate_initial_options(tez_state)
 
-    assert tezcatara._choices["comfort_1"] == RelicId.YUMMY_COOKIE.name
+    assert tez_rng.choice_inputs == [
+        [
+            RelicId.VERY_HOT_COCOA.name,
+            RelicId.YUMMY_COOKIE.name,
+            RelicId.NUTRITIOUS_SOUP.name,
+        ],
+        [
+            RelicId.BIIIG_HUG.name,
+            RelicId.STORYBOOK.name,
+            RelicId.TOASTY_MITTENS.name,
+        ],
+        [
+            RelicId.GOLDEN_COMPASS.name,
+            RelicId.PUMPKIN_CANDLE.name,
+            RelicId.TOY_BOX.name,
+            RelicId.SEAL_OF_GOLD.name,
+        ],
+    ]
+    assert tezcatara._choices["comfort_1"] == RelicId.NUTRITIOUS_SOUP.name
     assert tezcatara._choices["comfort_2"] == RelicId.TOASTY_MITTENS.name
-    assert tezcatara._choices["comfort_3"] == RelicId.TOY_BOX.name
+    assert tezcatara._choices["comfort_3"] == RelicId.SEAL_OF_GOLD.name
     tez_relics_before = len(tez_state.player.relics)
     tezcatara.choose(tez_state, "comfort_2")
     assert len(tez_state.player.relics) == tez_relics_before + 1
     assert tez_state.player.relics[-1] == RelicId.TOASTY_MITTENS.name
+
+    no_strike_state = _make_run_state(6161)
+    no_strike_state.player.deck = [make_decay(), make_doubt(), make_greed()]
+    no_strike_event = Tezcatara()
+    no_strike_rng = _RecordingChoiceLastRng()
+    no_strike_event.rng = no_strike_rng
+    no_strike_event.generate_initial_options(no_strike_state)
+    assert no_strike_rng.choice_inputs[0] == [
+        RelicId.VERY_HOT_COCOA.name,
+        RelicId.YUMMY_COOKIE.name,
+    ]
+    assert RelicId.NUTRITIOUS_SOUP.name not in no_strike_event._choices.values()
 
     vakuu_state = _make_run_state(617)
     vakuu = Vakuu()

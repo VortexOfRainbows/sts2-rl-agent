@@ -24,7 +24,7 @@ from sts2_env.core.enums import MapPointType, RoomType
 from sts2_env.characters.all import get_character
 from sts2_env.map.map_point import MapCoord, MapPoint
 from sts2_env.map.generator import ActMap, generate_act_map
-from sts2_env.map.acts import ActConfig, ALL_ACTS
+from sts2_env.map.acts import ActConfig, ALL_ACTS, SHARED_ANCIENT_IDS
 from sts2_env.potions.base import PotionInstance
 from sts2_env.relics.base import RelicId, RelicRarity
 from sts2_env.cards.base import (
@@ -1596,6 +1596,12 @@ class RunState:
     def _generate_rooms(self) -> None:
         if self._rooms_generated:
             return
+        shared_ancients = list(SHARED_ANCIENT_IDS)
+        self.rng.up_front.shuffle(shared_ancients)
+        for act in self.acts[1:]:
+            shared_count = self.rng.up_front.next_int(0, len(shared_ancients))
+            act.ancient_ids.extend(shared_ancients[:shared_count])
+            shared_ancients = shared_ancients[shared_count:]
         for act in self.acts:
             self.rng.up_front.shuffle(act.event_ids)
             act.events_visited = 0
@@ -1659,6 +1665,7 @@ class RunState:
                 add_without_repeating_tags(elite, elite_bag, rng)
 
             boss = rng.choice(pools["boss"]) if pools["boss"] else None
+            act.ancient_id = rng.choice(act.ancient_ids) if act.ancient_ids else None
 
             second_boss = None
             if act_index == len(self.acts) - 1 and self.has_double_boss and pools["boss"]:

@@ -97,7 +97,7 @@ python scripts/train_full_run.py \
 
 ### Key Differences from Combat Training
 
-- **Action space is larger:** `Discrete(157)` vs combat-only `Discrete(115)`. Includes combat actions plus map choices, card rewards, boss relics, shop, rest, event, treasure, and acting-player selection.
+- **Action space is larger:** `Discrete(157)` vs combat-only `Discrete(115)`. Includes combat actions plus map choices, card rewards, Ancient/event choices, shop, rest, treasure, and acting-player selection.
 - **Episodes are longer:** A full Act 1 run takes hundreds of steps.
 - **Gamma is higher:** 0.995 (default) vs 0.99, because long-term planning matters more.
 - **Entropy coefficient is higher:** 0.02 to encourage exploring different paths.
@@ -192,7 +192,7 @@ python -m sts2_env.bridge.agent_runner \
    - Fight combats (using the trained model)
    - Pick card rewards (prefer powers, then attacks, then skills; skip if deck > 30 cards)
    - Use rest sites (heuristic: rest if HP < 50%, otherwise upgrade)
-   - Handle shops, events, treasure, and boss relics through bridge option lists
+   - Handle shops, Ancient/event choices, and treasure through bridge option lists
 
 5. **Monitor output.** With `--verbose`, the agent logs every action:
    ```

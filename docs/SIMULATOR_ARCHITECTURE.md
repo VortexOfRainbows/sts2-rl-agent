@@ -392,7 +392,7 @@ RunEnv action layout (Discrete(157)):
 - 115-119: map choices (0-4 paths)
 - 120-123: card reward (pick 0-2, or skip)
 - 124-126: extra card reward picks when present
-- 127-129: boss relic choice (0-2)
+- 127-129: reserved legacy boss-relic actions (live act rewards use Ancient event choices)
 - 130-139: shop (leave + buy items)
 - 140-144: rest site options
 - 145-148: event choices (0-3)
