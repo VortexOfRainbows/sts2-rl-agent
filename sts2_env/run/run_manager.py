@@ -47,6 +47,7 @@ from sts2_env.potions.all import (
 from sts2_env.potions.base import PotionInstance, create_potion, roll_random_potion_model
 from sts2_env.encounters.events import get_event_encounter_setup
 from sts2_env.run.events import EventModel, EventOption, EventResult, get_event, pick_event
+import sts2_env.events  # noqa: F401
 from sts2_env.run.reward_objects import (
     AddCardsReward,
     CardBundlesReward,

@@ -248,6 +248,8 @@ class STS2RunEnv(gymnasium.Env):
         as a loss.
     render_mode : str or None
         ``"ansi"`` for text rendering.
+    start_with_neow : bool
+        Start the run with Neow's ancient relic choice.
 
     Notes
     -----
@@ -275,7 +277,8 @@ class STS2RunEnv(gymnasium.Env):
         render_mode: str | None = None,
         act_count: int = 1, 
         reward_shaping: bool = False, 
-        run_state: RunState = None
+        run_state: RunState = None,
+        start_with_neow: bool = True,
     ):
         super().__init__()
 
@@ -295,6 +298,7 @@ class STS2RunEnv(gymnasium.Env):
         self.act_count = act_count
         self.reward_shaping = reward_shaping
         self.run_state = run_state
+        self.start_with_neow = start_with_neow
 
         # Mutable state -- set during reset()
         self._mgr: RunManager | None = None
@@ -319,6 +323,7 @@ class STS2RunEnv(gymnasium.Env):
             seed=run_seed,
             character_id=self._character_id,
             ascension_level=self._ascension_level,
+            start_with_neow=self.start_with_neow,
         )
         self._step_count = 0
         self._episode_ended = False
@@ -452,7 +457,8 @@ class STS2RunEnv(gymnasium.Env):
                 mask[layout.card_reward_start + 3] = 1
             elif any(a.get("action") == "pick_relic_reward" for a in actions):
                 mask[layout.card_reward_start] = 1
-                mask[layout.card_reward_start + 3] = 1
+                if any(a.get("action") == "skip_relic" for a in actions):
+                    mask[layout.card_reward_start + 3] = 1
             else:
                 mask[layout.card_reward_start + 3] = 1
                 pick_actions = [a for a in actions if a.get("action") == "pick_card"]

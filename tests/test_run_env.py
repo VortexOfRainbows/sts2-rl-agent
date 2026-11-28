@@ -61,6 +61,7 @@ def env():
         character_id="Ironclad",
         ascension_level=0,
         max_steps=DEFAULT_MAX_STEPS,
+        start_with_neow=False,
     )
 
 
@@ -160,6 +161,34 @@ class TestResetReturnsValidObs:
     def test_reset_starts_at_map_choice(self, env):
         env.reset(seed=42)
         assert _get_phase(env) == RunManager.PHASE_MAP_CHOICE
+
+    def test_reset_starts_with_neow_by_default(self):
+        neow_env = STS2RunEnv(character_id="Ironclad")
+        _, info = neow_env.reset(seed=42)
+        assert info["phase"] == RunManager.PHASE_EVENT
+        neow_env.close()
+
+    def test_start_with_neow_makes_ancient_relic_choice_mandatory(self):
+        neow_env = STS2RunEnv(character_id="Ironclad", start_with_neow=True)
+        _, info = neow_env.reset(seed=42)
+
+        assert info["phase"] == RunManager.PHASE_EVENT
+        choices = neow_env.unwrapped._mgr.get_available_actions()
+        assert len(choices) == 3
+        assert all(choice["action"] == "event_choice" for choice in choices)
+        assert np.all(info["action_mask"][_EVENT_START:_EVENT_START + 3] == 1)
+
+        _, _, _, _, info = neow_env.step(_EVENT_START)
+        assert info["phase"] == RunManager.PHASE_CARD_REWARD
+        reward_actions = neow_env.unwrapped._mgr.get_available_actions()
+        assert [action["action"] for action in reward_actions] == ["pick_relic_reward"]
+        assert info["action_mask"][_CARD_RWD_START] == 1
+        assert info["action_mask"][_CARD_RWD_START + 3] == 0
+
+        relic_id = reward_actions[0]["relic_id"]
+        neow_env.step(_CARD_RWD_START)
+        assert relic_id in neow_env.unwrapped._mgr.run_state.player.relics
+        neow_env.close()
 
     def test_reset_deterministic_same_seed(self, env):
         obs1, _ = env.reset(seed=123)
