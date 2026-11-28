@@ -101,31 +101,26 @@ _CHARACTER_CONFIG: dict[str, dict[str, Any]] = {
         "hp": 80,
         "gold": 99,
         "starter_relic": "BurningBlood",
-        "heal_after_combat": 6,
     },
     "Silent": {
         "hp": 70,
         "gold": 99,
         "starter_relic": "RingOfTheSnake",
-        "heal_after_combat": 0,
     },
     "Defect": {
         "hp": 75,
         "gold": 99,
         "starter_relic": "CrackedCore",
-        "heal_after_combat": 0,
     },
     "Necrobinder": {
         "hp": 75,
         "gold": 99,
         "starter_relic": "BoundPhylactery",
-        "heal_after_combat": 0,
     },
     "Regent": {
         "hp": 75,
         "gold": 99,
         "starter_relic": "DivineRight",
-        "heal_after_combat": 0,
     },
 }
 SUPPORTED_CHARACTER_IDS = tuple(_CHARACTER_CONFIG)
@@ -236,7 +231,6 @@ class RunManager:
         reset_instance_counter()
         self._run_state.player.deck = _get_starter_deck(character_id)
         self._run_state.player.obtain_relic(config["starter_relic"])
-        self._heal_after_combat: int = config["heal_after_combat"]
 
         # Initialize the run (ascension effects + first map)
         self._run_state.initialize_run()
@@ -1365,11 +1359,6 @@ class RunManager:
         player.max_potion_slots = combat.max_potion_slots
         self._apply_deck_cards_after_combat_end()
 
-        # Post-combat heal (BurningBlood-style)
-        healed = 0
-        if self._heal_after_combat > 0 and player.current_hp > 0:
-            healed = player.heal(self._heal_after_combat)
-
         if self._current_room is None:
             self._current_room = create_room(room_type)
 
@@ -1421,17 +1410,12 @@ class RunManager:
         info: dict[str, Any] = {
             "player_won": True,
             "gold_earned": gold_reward.amount if gold_reward is not None else 0,
-            "healed": healed,
             "potion_dropped": potion_reward is not None,
             "potion_reward": potion_reward.potion_id if potion_reward is not None else None,
         }
 
         info["phase"] = self.phase
-        info["description"] = (
-            f"Victory! Gained {info['gold_earned']} gold"
-            + (f", healed {healed} HP" if healed else "")
-            + "."
-        )
+        info["description"] = f"Victory! Gained {info['gold_earned']} gold."
         return info
 
     def _apply_deck_cards_after_combat_end(self) -> None:
