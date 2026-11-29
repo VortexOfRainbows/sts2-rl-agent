@@ -117,7 +117,9 @@ Start with `--act-count 1` and increase after the agent achieves >70% win rate.
 To try stronger Act 1 progress shaping, use
 `--act-count 1 --floor-progression-reward 0.03 --act-completion-reward 0.5`.
 The final 100-episode evaluation uses the same reward-shaping setting as training and
-is saved to `final_evaluation.json`. Evaluation logs also record win and Act 2/3 reach
+is saved to `final_evaluation.json`, including each episode's final deck (`card_id`,
+upgrade state, and enchantments). The run environment also returns this list as
+`info["final_deck"]` on the terminal step. Evaluation logs also record win and Act 2/3 reach
 rates at each checkpoint; act reach rates are available only when the run includes
 those acts. Saved model filenames include the shaping scale, for example
 `best_model_reward_shaped_floor_0p02_act_0p1.zip` and

@@ -884,6 +884,7 @@ class TestEpisodeEndContract:
         assert terminated is False
         assert truncated is True
         assert reward == -1.0  # timeout is scored as a loss
+        assert "final_deck" in info
         with pytest.raises(gymnasium.error.ClosedEnvironmentError):
             env.step(0)
 
@@ -900,16 +901,27 @@ class TestEpisodeEndContract:
         assert terminated is False
         assert env._mgr.is_over is True
         assert env._mgr.player_won is False
+        assert len(info["final_deck"]) == len(env._mgr.run_state.player.deck)
 
     def test_step_after_termination_raises_closed_env_error(self):
         """A run that ended (win/lose) rejects further steps with
         ClosedEnvironmentError (Gymnasium step-after-done guard)."""
         env = STS2RunEnv(character_id="Ironclad", max_steps=DEFAULT_MAX_STEPS)
-        env.reset(seed=7)
+        _, reset_info = env.reset(seed=7)
+        assert "final_deck" not in reset_info
+        expected_deck = [
+            {
+                "card_id": card.card_id.name,
+                "upgraded": card.upgraded,
+                "enchantments": dict(card.enchantments),
+            }
+            for card in env._mgr.run_state.player.deck
+        ]
         env._mgr.run_state.lose_run()  # force the run to end
         obs, reward, terminated, truncated, info = env.step(0)
         assert terminated is True
         assert truncated is False
+        assert info["final_deck"] == expected_deck
         with pytest.raises(gymnasium.error.ClosedEnvironmentError):
             env.step(0)
 

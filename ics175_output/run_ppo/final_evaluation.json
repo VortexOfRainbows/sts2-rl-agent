@@ -1,0 +1,5777 @@
+{
+  "episodes": 100,
+  "reward_shaping": true,
+  "floor_progression_reward": 0.02,
+  "act_completion_reward": 0.1,
+  "win_rate": 0.0,
+  "act_2_reach_rate": null,
+  "act_3_reach_rate": null,
+  "mean_reward": -0.8830000000000002,
+  "mean_episode_length": 816.62,
+  "mean_floors": 5.85,
+  "max_floors": 14,
+  "episode_decks": [
+    {
+      "episode": 1,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 2,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ARMAMENTS",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "THUNDERCLAP",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 3,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 4,
+      "cards": [
+        {
+          "card_id": "PECK",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "MOLTEN_FIST",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SHRUG_IT_OFF",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FEEL_NO_PAIN_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PROLONG",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SECRET_WEAPON",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 5,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 6,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 7,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 8,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 9,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 10,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SPOILS_MAP",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 11,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 12,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 13,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CRIMSON_MANTLE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HEMOKINESIS",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "AGGRESSION_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 14,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PECK",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "OFFERING",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEMON_FORM_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 15,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "INFLAME",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SETUP_STRIKE_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 16,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 17,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 18,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 19,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 20,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "INFERNO_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {
+            "Sharp": 2
+          }
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 21,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SECOND_WIND",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 22,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 23,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DARK_EMBRACE_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 24,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TWIN_STRIKE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "MOLTEN_FIST",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 25,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 26,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLOOD_WALL",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "RAMPAGE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SHRUG_IT_OFF",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "INFERNO_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 27,
+      "cards": [
+        {
+          "card_id": "PILLAGE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 28,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 29,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 30,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "NEOWS_FURY",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 31,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 32,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {
+            "Sharp": 2
+          }
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PRODUCTION",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 33,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FEED",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 34,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 35,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STAMPEDE_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PILLAGE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FORGOTTEN_RITUAL",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 36,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 37,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {
+            "Sharp": 2
+          }
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "MANGLE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "INFLAME",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SETUP_STRIKE_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 38,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 39,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 40,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 41,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 42,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 43,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "NEOWS_FURY",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 44,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "NEOWS_FURY",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 45,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 46,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "NOT_YET",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 47,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PECK",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 48,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 49,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {
+            "Sharp": 2
+          }
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 50,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STOMP",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLUDGEON",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HAVOC",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 51,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PRIMAL_FORCE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 52,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "MANGLE",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 53,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 54,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "NEOWS_FURY",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 55,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STONE_ARMOR",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 56,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {
+            "Sharp": 2
+          }
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "MANGLE",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 57,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 58,
+      "cards": [
+        {
+          "card_id": "MANGLE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CORRUPTION_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SHOCKWAVE",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 59,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SPOILS_MAP",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 60,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 61,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SPITE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 62,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 63,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TREMBLE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BREAKTHROUGH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STOMP",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SHRUG_IT_OFF",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 64,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SPOILS_MAP",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 65,
+      "cards": [
+        {
+          "card_id": "INFERNO_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 66,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 67,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 68,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 69,
+      "cards": [
+        {
+          "card_id": "BLOODLETTING",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 70,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 71,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "AGGRESSION_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 72,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 73,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 74,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 75,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 76,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PURITY",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 77,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DOMINATE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "AUTOMATION",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 78,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "NEOWS_FURY",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 79,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "JUGGERNAUT_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BODY_SLAM",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 80,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 81,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {
+            "Sharp": 2
+          }
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HELLRAISER_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "RESTLESSNESS",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 82,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "INFLAME",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 83,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DRAMATIC_ENTRANCE",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 84,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "NEOWS_FURY",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 85,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 86,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STOMP",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 87,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SPOILS_MAP",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 88,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "INFERNO_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 89,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 90,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 91,
+      "cards": [
+        {
+          "card_id": "TREMBLE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PECK",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "INFERNO_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "MOLTEN_FIST",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 92,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "INFERNAL_BLADE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 93,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 94,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 95,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "INFLAME",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DISCOVERY",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 96,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 97,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "INFERNO_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PECK",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 98,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SPOILS_MAP",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 99,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        }
+      ]
+    },
+    {
+      "episode": 100,
+      "cards": [
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        }
+      ]
+    }
+  ]
+}

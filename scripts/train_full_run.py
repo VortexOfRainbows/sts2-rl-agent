@@ -357,7 +357,7 @@ def evaluate(
     floor_progression_reward: float | None = None,
     act_completion_reward: float | None = None,
     output_path: Path | None = None,
-) -> dict[str, float | int | bool | None]:
+) -> dict[str, Any]:
     """Evaluate a trained model on the full-run environment."""
     if n_episodes < 1:
         raise ValueError("n_episodes must be at least 1.")
@@ -389,6 +389,7 @@ def evaluate(
     floors_reached = []
     act_indices_reached = []
     episode_lengths = []
+    episode_decks = []
 
     for ep in range(n_episodes):
         obs, info = env.reset(seed=ep + 10000)
@@ -404,6 +405,10 @@ def evaluate(
             done = terminated or truncated
             if terminated:
                 wins += int(info["is_success"])
+        episode_decks.append({
+            "episode": ep + 1,
+            "cards": info["final_deck"],
+        })
         total_rewards.append(ep_reward)
         episode_lengths.append(steps)
         # Access the unwrapped env's run_state for stats
@@ -425,7 +430,7 @@ def evaluate(
         sum(act_index >= 2 for act_index in act_indices_reached) / n_episodes
         if act_count >= 3 else None
     )
-    metrics: dict[str, float | int | bool | None] = {
+    metrics: dict[str, Any] = {
         "episodes": n_episodes,
         "reward_shaping": reward_shaping,
         "floor_progression_reward": floor_reward if reward_shaping else None,
@@ -437,6 +442,7 @@ def evaluate(
         "mean_episode_length": float(np.mean(episode_lengths)),
         "mean_floors": float(np.mean(floors_reached)),
         "max_floors": max(floors_reached),
+        "episode_decks": episode_decks,
     }
 
     print(f"Episodes:         {n_episodes}")
