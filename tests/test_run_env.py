@@ -736,6 +736,101 @@ class TestRewardStructure:
             assert reward == 0.0, f"Non-zero mid-run reward: {reward}"
 
 
+class TestRewardShaping:
+    def test_custom_floor_and_act_rewards_apply_on_act_completion(self):
+        shaped_env = STS2RunEnv(
+            reward_shaping=True,
+            floor_progression_reward=0.03,
+            act_completion_reward=0.5,
+            start_with_neow=False,
+        )
+        try:
+            _, info = shaped_env.reset(seed=42)
+            run_state = shaped_env._mgr.run_state
+
+            def finish_run(action):
+                run_state.total_floor += 1
+                run_state.win_run()
+
+            shaped_env._step_map_choice = finish_run
+            action = int(np.flatnonzero(info["action_mask"])[0])
+
+            _, reward, terminated, truncated, info = shaped_env.step(action)
+
+            assert terminated
+            assert not truncated
+            assert reward == pytest.approx(1.53)
+            assert info["is_success"] is True
+        finally:
+            shaped_env.close()
+
+    def test_floor_progression_awards_bonus_when_enabled(self):
+        shaped_env = STS2RunEnv(reward_shaping=True, start_with_neow=False)
+        try:
+            _, info = shaped_env.reset(seed=42)
+            action = int(np.flatnonzero(info["action_mask"])[0])
+
+            _, reward, terminated, truncated, info = shaped_env.step(action)
+
+            assert not terminated
+            assert not truncated
+            assert info["floor"] == 1
+            assert reward == pytest.approx(0.02)
+        finally:
+            shaped_env.close()
+
+    def test_act_transition_awards_bonus(self, monkeypatch):
+        shaped_env = STS2RunEnv(reward_shaping=True, start_with_neow=False)
+        try:
+            _, info = shaped_env.reset(seed=42)
+            run_state = shaped_env._mgr.run_state
+
+            def advance_floor_and_act(action):
+                run_state.total_floor += 1
+                run_state.current_act_index += 1
+
+            monkeypatch.setattr(shaped_env, "_step_map_choice", advance_floor_and_act)
+            action = int(np.flatnonzero(info["action_mask"])[0])
+
+            _, reward, terminated, truncated, info = shaped_env.step(action)
+
+            assert not terminated
+            assert not truncated
+            assert info["floor"] == 1
+            assert info["act"] == 1
+            assert reward == pytest.approx(0.12)
+        finally:
+            shaped_env.close()
+
+    @pytest.mark.parametrize(
+        ("terminal_method", "expected_reward", "expected_success"),
+        [("win_run", 1.12, True), ("lose_run", -0.98, False)],
+    )
+    def test_progress_bonus_is_added_to_terminal_reward(
+        self, monkeypatch, terminal_method, expected_reward, expected_success
+    ):
+        shaped_env = STS2RunEnv(reward_shaping=True, start_with_neow=False)
+        try:
+            _, info = shaped_env.reset(seed=42)
+            run_state = shaped_env._mgr.run_state
+
+            def finish_run(action):
+                run_state.total_floor += 1
+                getattr(run_state, terminal_method)()
+
+            monkeypatch.setattr(shaped_env, "_step_map_choice", finish_run)
+            action = int(np.flatnonzero(info["action_mask"])[0])
+
+            _, reward, terminated, truncated, info = shaped_env.step(action)
+
+            assert terminated
+            assert not truncated
+            assert reward == pytest.approx(expected_reward)
+            assert info["is_success"] is expected_success
+        finally:
+            shaped_env.close()
+
+
 # ---------------------------------------------------------------------------
 # Test: render
 # ---------------------------------------------------------------------------

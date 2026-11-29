@@ -101,7 +101,7 @@ python scripts/train_full_run.py \
 - **Episodes are longer:** A full Act 1 run takes hundreds of steps.
 - **Gamma is higher:** 0.995 (default) vs 0.99, because long-term planning matters more.
 - **Entropy coefficient is higher:** 0.02 to encourage exploring different paths.
-- **Reward shaping is available:** `--reward-shaping` adds small bonuses for floor progression and act completion, making the reward less sparse.
+- **Reward shaping is configurable:** `--floor-progression-reward` and `--act-completion-reward` set bonuses per floor and completed act (defaults: +0.02 and +0.1); the terminal component remains +1 for a win and -1 for a loss.
 
 ### Act Count
 
@@ -114,6 +114,17 @@ The `--act-count` flag controls episode length:
 | 3 | Full game (Acts 1-3) | Final training |
 
 Start with `--act-count 1` and increase after the agent achieves >70% win rate.
+To try stronger Act 1 progress shaping, use
+`--act-count 1 --floor-progression-reward 0.03 --act-completion-reward 0.5`.
+The final 100-episode evaluation uses the same reward-shaping setting as training and
+is saved to `final_evaluation.json`. Evaluation logs also record win and Act 2/3 reach
+rates at each checkpoint; act reach rates are available only when the run includes
+those acts. Saved model filenames include the shaping scale, for example
+`best_model_reward_shaped_floor_0p02_act_0p1.zip` and
+`final_model_reward_shaped_floor_0p02_act_0p1.zip`; unshaped models use
+the `sparse_reward` suffix. Checkpoint evaluation uses action masks and deterministic
+actions, matching final evaluation. Full-run training and evaluation episodes have a
+4,000-step limit.
 
 ### Random Baseline
 

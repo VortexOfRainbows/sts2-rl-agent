@@ -10,14 +10,41 @@ Requires: stable-baselines3, sb3-contrib, torch
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
+MAX_EPISODE_STEPS = 4_000
 
-def make_env(seed: int = 0, act_count: int = 1, reward_shaping: bool = True):
+
+def _resolve_reward_scales(
+    floor_progression_reward: float | None = None,
+    act_completion_reward: float | None = None,
+) -> tuple[float, float]:
+    if floor_progression_reward is None or act_completion_reward is None:
+        from sts2_env.gym_env.run_env import (
+            ACT_COMPLETION_REWARD,
+            FLOOR_PROGRESSION_REWARD,
+        )
+
+        if floor_progression_reward is None:
+            floor_progression_reward = FLOOR_PROGRESSION_REWARD
+        if act_completion_reward is None:
+            act_completion_reward = ACT_COMPLETION_REWARD
+    return floor_progression_reward, act_completion_reward
+
+
+def make_env(
+    seed: int = 0,
+    act_count: int = 1,
+    reward_shaping: bool = True,
+    floor_progression_reward: float | None = None,
+    act_completion_reward: float | None = None,
+):
     """Create a single STS2RunEnv wrapped with ActionMasker."""
     from sts2_env.gym_env.run_env import STS2RunEnv
 
@@ -25,7 +52,9 @@ def make_env(seed: int = 0, act_count: int = 1, reward_shaping: bool = True):
         env = STS2RunEnv(
             act_count=act_count,
             reward_shaping=reward_shaping,
-            max_steps=2000,
+            floor_progression_reward=floor_progression_reward,
+            act_completion_reward=act_completion_reward,
+            max_steps=MAX_EPISODE_STEPS,
         )
         env.reset(seed=seed)
         return env
@@ -33,7 +62,13 @@ def make_env(seed: int = 0, act_count: int = 1, reward_shaping: bool = True):
     return _init
 
 
-def make_masked_env(seed: int, act_count: int = 1, reward_shaping: bool = True):
+def make_masked_env(
+    seed: int,
+    act_count: int = 1,
+    reward_shaping: bool = True,
+    floor_progression_reward: float | None = None,
+    act_completion_reward: float | None = None,
+):
     """Create a masked env factory for vectorised envs."""
     try:
         from sb3_contrib.common.wrappers import ActionMasker
@@ -51,7 +86,9 @@ def make_masked_env(seed: int, act_count: int = 1, reward_shaping: bool = True):
         env = STS2RunEnv(
             act_count=act_count,
             reward_shaping=reward_shaping,
-            max_steps=2000,
+            floor_progression_reward=floor_progression_reward,
+            act_completion_reward=act_completion_reward,
+            max_steps=MAX_EPISODE_STEPS,
         )
         env = ActionMasker(env, mask_fn)
         return env
@@ -59,12 +96,105 @@ def make_masked_env(seed: int, act_count: int = 1, reward_shaping: bool = True):
     return _init
 
 
+def get_reward_tag(
+    reward_shaping: bool,
+    floor_progression_reward: float | None = None,
+    act_completion_reward: float | None = None,
+) -> str:
+    if not reward_shaping:
+        return "sparse_reward"
+
+    floor_reward, act_reward = _resolve_reward_scales(
+        floor_progression_reward,
+        act_completion_reward,
+    )
+    return (
+        f"reward_shaped_floor_{floor_reward:g}"
+        f"_act_{act_reward:g}"
+    ).replace(".", "p")
+
+
+def _make_floor_eval_callback(
+    eval_callback_class: Any,
+    eval_env: Any,
+    reward_shaping: bool = True,
+    floor_progression_reward: float | None = None,
+    act_completion_reward: float | None = None,
+    **callback_kwargs: Any,
+) -> Any:
+    floor_reward, act_reward = _resolve_reward_scales(
+        floor_progression_reward,
+        act_completion_reward,
+    )
+
+    class FloorEvalCallback(eval_callback_class):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            self.reward_shaping = reward_shaping
+            self.floor_progression_reward = floor_reward
+            self.act_completion_reward = act_reward
+            self.evaluations_floors: list[list[int]] = []
+            self._current_evaluation_floors: list[int] = []
+            self.evaluations_acts: list[list[int]] = []
+            self._current_evaluation_acts: list[int] = []
+            super().__init__(*args, **kwargs)
+
+        def _log_success_callback(
+            self, locals_: dict[str, Any], globals_: dict[str, Any]
+        ) -> None:
+            super()._log_success_callback(locals_, globals_)
+            if locals_["done"]:
+                info = locals_["info"]
+                self._current_evaluation_floors.append(int(info["floor"]))
+                self._current_evaluation_acts.append(int(info["act"]))
+
+        def _on_step(self) -> bool:
+            is_evaluation_step = (
+                self.eval_freq > 0 and self.n_calls % self.eval_freq == 0
+            )
+            if is_evaluation_step:
+                self._current_evaluation_floors = []
+                self._current_evaluation_acts = []
+
+            continue_training = super()._on_step()
+            if is_evaluation_step and self.log_path is not None:
+                if len(self._current_evaluation_floors) != self.n_eval_episodes:
+                    raise RuntimeError(
+                        "Floor metrics did not match the number of evaluation episodes."
+                    )
+                if len(self._current_evaluation_acts) != self.n_eval_episodes:
+                    raise RuntimeError(
+                        "Act metrics did not match the number of evaluation episodes."
+                    )
+                self.evaluations_floors.append(
+                    self._current_evaluation_floors.copy()
+                )
+                self.evaluations_acts.append(self._current_evaluation_acts.copy())
+                save_kwargs: dict[str, Any] = {}
+                if self.evaluations_successes:
+                    save_kwargs["successes"] = self.evaluations_successes
+                np.savez(
+                    self.log_path,
+                    timesteps=self.evaluations_timesteps,
+                    results=self.evaluations_results,
+                    ep_lengths=self.evaluations_length,
+                    floors_reached=self.evaluations_floors,
+                    act_indices_reached=self.evaluations_acts,
+                    reward_shaping=self.reward_shaping,
+                    floor_progression_reward=self.floor_progression_reward,
+                    act_completion_reward=self.act_completion_reward,
+                    **save_kwargs,
+                )
+            return continue_training
+
+    return FloorEvalCallback(eval_env, **callback_kwargs)
+
+
 def train(args):
     try:
         from sb3_contrib import MaskablePPO
+        from sb3_contrib.common.maskable.callbacks import MaskableEvalCallback
         from sb3_contrib.common.wrappers import ActionMasker
         from stable_baselines3.common.vec_env import SubprocVecEnv, DummyVecEnv
-        from stable_baselines3.common.callbacks import EvalCallback
     except ImportError:
         print("Training requires sb3-contrib and stable-baselines3.")
         print("Install with: pip install 'sts2-rl-agent[train]'")
@@ -77,26 +207,57 @@ def train(args):
     print(f"  learning_rate:   {args.lr}")
     print(f"  batch_size:      {args.batch_size}")
     print(f"  reward_shaping:  {args.reward_shaping}")
+    floor_reward, act_reward = _resolve_reward_scales(
+        args.floor_progression_reward,
+        args.act_completion_reward,
+    )
+    if args.reward_shaping:
+        print(f"  floor reward:    {floor_reward}")
+        print(f"  act reward:      {act_reward}")
     print(f"  output_dir:      {args.output_dir}")
     print()
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    reward_tag = get_reward_tag(
+        args.reward_shaping,
+        floor_reward,
+        act_reward,
+    )
+    best_model_staging_dir = output_dir / "_best_model_staging"
 
     # Create vectorised environments
     if args.n_envs > 1:
         train_env = SubprocVecEnv([
-            make_masked_env(i, args.act_count, args.reward_shaping)
+            make_masked_env(
+                i,
+                args.act_count,
+                args.reward_shaping,
+                floor_reward,
+                act_reward,
+            )
             for i in range(args.n_envs)
         ])
     else:
         train_env = DummyVecEnv([
-            make_masked_env(0, args.act_count, args.reward_shaping)
+            make_masked_env(
+                0,
+                args.act_count,
+                args.reward_shaping,
+                floor_reward,
+                act_reward,
+            )
         ])
 
     # Eval env (always single)
     eval_env = DummyVecEnv([
-        make_masked_env(9999, args.act_count, args.reward_shaping)
+        make_masked_env(
+            9999,
+            args.act_count,
+            args.reward_shaping,
+            floor_reward,
+            act_reward,
+        )
     ])
 
     # Create model
@@ -119,13 +280,18 @@ def train(args):
     )
 
     # Eval callback
-    eval_callback = EvalCallback(
+    eval_callback = _make_floor_eval_callback(
+        MaskableEvalCallback,
         eval_env,
-        best_model_save_path=str(output_dir / "best_model"),
+        reward_shaping=args.reward_shaping,
+        floor_progression_reward=floor_reward,
+        act_completion_reward=act_reward,
+        best_model_save_path=str(best_model_staging_dir),
         log_path=str(output_dir / "eval_logs"),
         eval_freq=max(args.eval_freq // args.n_envs, 1),
         n_eval_episodes=args.eval_episodes,
-        deterministic=False,
+        deterministic=True,
+        use_masking=True,
     )
 
     # Train
@@ -133,41 +299,82 @@ def train(args):
     model.learn(
         total_timesteps=args.total_timesteps,
         callback=eval_callback,
-        progress_bar=True,
+        progress_bar=not args.no_progress_bar,
     )
     elapsed = time.perf_counter() - start
 
     # Save final model
-    final_path = str(output_dir / "final_model")
-    model.save(final_path)
+    final_path = output_dir / f"final_model_{reward_tag}"
+    model.save(str(final_path))
     print(f"\nTraining complete in {elapsed:.1f}s")
-    print(f"Final model saved to: {final_path}")
-    print(f"Best model saved to: {output_dir / 'best_model'}")
+    print(f"Final model saved to: {final_path}.zip")
+
+    best_model_staging_path = best_model_staging_dir / "best_model.zip"
+    best_model_dir = output_dir / "best_model"
+    best_model_path = best_model_dir / f"best_model_{reward_tag}.zip"
+    if best_model_staging_path.is_file():
+        best_model_dir.mkdir(exist_ok=True)
+        best_model_staging_path.replace(best_model_path)
+        best_model_staging_dir.rmdir()
+        print(f"Best model saved to: {best_model_path}")
+    else:
+        print("No best model checkpoint was saved during training.")
 
     # Quick evaluation
-    print("\n--- Final Evaluation ---")
-    evaluate(model, act_count=args.act_count, n_episodes=100)
+    print(f"\n--- Final Evaluation (reward shaping: {args.reward_shaping}) ---")
+    evaluate(
+        model,
+        act_count=args.act_count,
+        n_episodes=100,
+        reward_shaping=args.reward_shaping,
+        floor_progression_reward=floor_reward,
+        act_completion_reward=act_reward,
+        output_path=output_dir / "final_evaluation.json",
+    )
 
     train_env.close()
     eval_env.close()
 
 
-def evaluate(model, act_count: int = 1, n_episodes: int = 100):
+def evaluate(
+    model,
+    act_count: int = 1,
+    n_episodes: int = 100,
+    reward_shaping: bool = True,
+    floor_progression_reward: float | None = None,
+    act_completion_reward: float | None = None,
+    output_path: Path | None = None,
+) -> dict[str, float | int | bool | None]:
     """Evaluate a trained model on the full-run environment."""
+    if n_episodes < 1:
+        raise ValueError("n_episodes must be at least 1.")
+
     from sb3_contrib.common.wrappers import ActionMasker
     from sts2_env.gym_env.run_env import STS2RunEnv
+
+    floor_reward, act_reward = _resolve_reward_scales(
+        floor_progression_reward,
+        act_completion_reward,
+    )
 
     def mask_fn(env):
         return env.action_masks()
 
     env = ActionMasker(
-        STS2RunEnv(act_count=act_count, reward_shaping=False, max_steps=2000),
+        STS2RunEnv(
+            act_count=act_count,
+            reward_shaping=reward_shaping,
+            floor_progression_reward=floor_reward,
+            act_completion_reward=act_reward,
+            max_steps=MAX_EPISODE_STEPS,
+        ),
         mask_fn,
     )
 
     wins = 0
     total_rewards = []
     floors_reached = []
+    act_indices_reached = []
     episode_lengths = []
 
     for ep in range(n_episodes):
@@ -182,30 +389,88 @@ def evaluate(model, act_count: int = 1, n_episodes: int = 100):
             ep_reward += reward
             steps += 1
             done = terminated or truncated
-            if terminated and reward > 0:
-                wins += 1
+            if terminated:
+                wins += int(info["is_success"])
         total_rewards.append(ep_reward)
         episode_lengths.append(steps)
         # Access the unwrapped env's run_state for stats
         unwrapped = env.unwrapped if hasattr(env, "unwrapped") else env
-        if hasattr(unwrapped, "run_state") and unwrapped.run_state is not None:
-            floors_reached.append(unwrapped.run_state.total_floor)
+        run_state = getattr(unwrapped, "run_state", None)
+        if run_state is not None:
+            floors_reached.append(run_state.total_floor)
+            act_indices_reached.append(run_state.current_act_index)
         else:
             floors_reached.append(0)
+            act_indices_reached.append(0)
+
+    win_rate = wins / n_episodes
+    act_2_reach_rate = (
+        sum(act_index >= 1 for act_index in act_indices_reached) / n_episodes
+        if act_count >= 2 else None
+    )
+    act_3_reach_rate = (
+        sum(act_index >= 2 for act_index in act_indices_reached) / n_episodes
+        if act_count >= 3 else None
+    )
+    metrics: dict[str, float | int | bool | None] = {
+        "episodes": n_episodes,
+        "reward_shaping": reward_shaping,
+        "floor_progression_reward": floor_reward if reward_shaping else None,
+        "act_completion_reward": act_reward if reward_shaping else None,
+        "win_rate": win_rate,
+        "act_2_reach_rate": act_2_reach_rate,
+        "act_3_reach_rate": act_3_reach_rate,
+        "mean_reward": float(np.mean(total_rewards)),
+        "mean_episode_length": float(np.mean(episode_lengths)),
+        "mean_floors": float(np.mean(floors_reached)),
+        "max_floors": max(floors_reached),
+    }
 
     print(f"Episodes:         {n_episodes}")
-    print(f"Win rate:         {wins / n_episodes:.1%}")
-    print(f"Avg reward:       {np.mean(total_rewards):.3f}")
-    print(f"Avg ep length:    {np.mean(episode_lengths):.1f}")
-    print(f"Avg floors:       {np.mean(floors_reached):.1f}")
-    print(f"Max floors:       {max(floors_reached)}")
+    print(f"Reward shaping:   {reward_shaping}")
+    print(f"Win rate:         {win_rate:.1%}")
+    if act_2_reach_rate is not None:
+        print(f"Reached Act 2:    {act_2_reach_rate:.1%}")
+    if act_3_reach_rate is not None:
+        print(f"Reached Act 3:    {act_3_reach_rate:.1%}")
+    print(f"Avg reward:       {metrics['mean_reward']:.3f}")
+    print(f"Avg ep length:    {metrics['mean_episode_length']:.1f}")
+    print(f"Avg floors:       {metrics['mean_floors']:.1f}")
+    print(f"Max floors:       {metrics['max_floors']}")
+
+    if output_path is not None:
+        temporary_path = output_path.with_name(f".{output_path.name}.tmp")
+        temporary_path.write_text(
+            json.dumps(metrics, indent=2) + "\n", encoding="utf-8"
+        )
+        temporary_path.replace(output_path)
+        print(f"Final evaluation saved to: {output_path}")
+
+    return metrics
 
 
-def random_baseline(act_count: int = 1, n_episodes: int = 100):
+def random_baseline(
+    act_count: int = 1,
+    n_episodes: int = 100,
+    reward_shaping: bool = True,
+    floor_progression_reward: float | None = None,
+    act_completion_reward: float | None = None,
+):
     """Run a random-action baseline for comparison."""
     from sts2_env.gym_env.run_env import STS2RunEnv
 
-    env = STS2RunEnv(act_count=act_count, reward_shaping=False, max_steps=2000)
+    floor_reward, act_reward = _resolve_reward_scales(
+        floor_progression_reward,
+        act_completion_reward,
+    )
+
+    env = STS2RunEnv(
+        act_count=act_count,
+        reward_shaping=reward_shaping,
+        floor_progression_reward=floor_reward,
+        act_completion_reward=act_reward,
+        max_steps=MAX_EPISODE_STEPS,
+    )
     rng = np.random.RandomState(42)
 
     wins = 0
@@ -223,13 +488,14 @@ def random_baseline(act_count: int = 1, n_episodes: int = 100):
             obs, reward, terminated, truncated, info = env.step(action)
             ep_reward += reward
             done = terminated or truncated
-            if terminated and reward > 0:
-                wins += 1
+            if terminated:
+                wins += int(info["is_success"])
         total_rewards.append(ep_reward)
         floors_reached.append(env.run_state.total_floor if env.run_state else 0)
 
     print(f"=== Random Baseline ===")
     print(f"Episodes:         {n_episodes}")
+    print(f"Reward shaping:   {reward_shaping}")
     print(f"Win rate:         {wins / n_episodes:.1%}")
     print(f"Avg reward:       {np.mean(total_rewards):.3f}")
     print(f"Avg floors:       {np.mean(floors_reached):.1f}")
@@ -278,11 +544,23 @@ def main():
     )
     parser.add_argument(
         "--reward-shaping", action="store_true", default=True,
-        help="Use reward shaping (floor/act bonuses; default: True)",
+        help="Add per-floor and per-act rewards (default: True)",
     )
     parser.add_argument(
         "--no-reward-shaping", action="store_false", dest="reward_shaping",
         help="Disable reward shaping (sparse only)",
+    )
+    parser.add_argument(
+        "--floor-progression-reward",
+        type=float,
+        default=None,
+        help="Reward per newly reached floor (default: environment setting)",
+    )
+    parser.add_argument(
+        "--act-completion-reward",
+        type=float,
+        default=None,
+        help="Reward per completed act (default: environment setting)",
     )
     parser.add_argument(
         "--eval-freq", type=int, default=20_000,
@@ -291,6 +569,11 @@ def main():
     parser.add_argument(
         "--eval-episodes", type=int, default=10,
         help="Episodes per evaluation (default: 10)",
+    )
+    parser.add_argument(
+        "--no-progress-bar",
+        action="store_true",
+        help="Disable Stable-Baselines3's Rich training progress bar",
     )
     parser.add_argument(
         "--output-dir", type=str, default="output/run_ppo",
@@ -303,11 +586,22 @@ def main():
     args = parser.parse_args()
 
     if args.baseline_only:
-        random_baseline(act_count=args.act_count)
+        random_baseline(
+            act_count=args.act_count,
+            reward_shaping=args.reward_shaping,
+            floor_progression_reward=args.floor_progression_reward,
+            act_completion_reward=args.act_completion_reward,
+        )
     else:
         # Print random baseline first for reference
         print("Running random baseline for reference...")
-        random_baseline(act_count=args.act_count, n_episodes=50)
+        random_baseline(
+            act_count=args.act_count,
+            n_episodes=50,
+            reward_shaping=args.reward_shaping,
+            floor_progression_reward=args.floor_progression_reward,
+            act_completion_reward=args.act_completion_reward,
+        )
         print()
         train(args)
 

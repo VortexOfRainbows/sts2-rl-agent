@@ -156,11 +156,15 @@ python scripts/train_full_run.py \
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--act-count` | 1 | Acts per run (1 = Act 1 only, 3 = full game) |
-| `--reward-shaping` | True | Enable floor/act completion bonuses |
+| `--reward-shaping` | True | Add configurable floor/act bonuses; terminal reward component is +1 for a win and -1 for a loss |
+| `--floor-progression-reward` | 0.02 | Reward per newly reached floor |
+| `--act-completion-reward` | 0.1 | Reward per completed act |
 | `--no-reward-shaping` | - | Sparse reward only (+1 win / -1 death) |
 | `--gamma` | 0.995 | Higher discount for long episodes |
 | `--ent-coef` | 0.02 | More exploration for complex decision space |
 | `--baseline-only` | - | Only run random baseline (no training) |
+
+With shaping enabled, evaluation mean reward includes the floor/act bonuses. Use the separately logged win rate to measure successful runs.
 
 The training script uses a larger network architecture (256x256 for both policy and value) compared to combat training (default MLP).
 

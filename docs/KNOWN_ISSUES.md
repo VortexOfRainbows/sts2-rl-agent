@@ -94,7 +94,7 @@ _UNTARGETED_TYPES = {TargetTypeName.SELF, TargetTypeName.NONE, TargetTypeName.AL
 - Multi-phase action space: `Discrete(157)` across combat, map, rewards, shop, rest, event, treasure, and player-selection slices.
 - Compounding decisions: bad deck choices early doom later combats.
 
-**Mitigation:** Reward shaping is available (`--reward-shaping` flag) but only provides small floor-progression bonuses. A fundamental redesign of the reward function or training approach (hierarchical RL, curriculum learning) is needed.
+**Mitigation:** `--reward-shaping` adds configurable per-floor and per-act bonuses (defaults: +0.02 and +0.1); the terminal component is +1 for a win and -1 for a loss. For an Act 1 experiment, try `--act-count 1 --floor-progression-reward 0.03 --act-completion-reward 0.5`. This denser signal helps reward progress but does not guarantee a positive win rate. A broader reward or training redesign (hierarchical RL, curriculum learning) may still be needed.
 
 ### 8. Only Ironclad combat model trained
 

@@ -225,6 +225,8 @@ OBS_ASCENSION_SCALE = 20.0
 
 REWARD_WIN = 1.0
 REWARD_DEATH = -1.0
+FLOOR_PROGRESSION_REWARD = 0.02
+ACT_COMPLETION_REWARD = 0.1
 
 logger = logging.getLogger(__name__)
 
@@ -250,6 +252,10 @@ class STS2RunEnv(gymnasium.Env):
         ``"ansi"`` for text rendering.
     start_with_neow : bool
         Start the run with Neow's ancient relic choice.
+    floor_progression_reward : float
+        Reward added for each newly reached floor when shaping is enabled.
+    act_completion_reward : float
+        Reward added for each completed act when shaping is enabled.
 
     Notes
     -----
@@ -277,6 +283,8 @@ class STS2RunEnv(gymnasium.Env):
         render_mode: str | None = None,
         act_count: int = 1, 
         reward_shaping: bool = False, 
+        floor_progression_reward: float = FLOOR_PROGRESSION_REWARD,
+        act_completion_reward: float = ACT_COMPLETION_REWARD,
         run_state: RunState = None,
         start_with_neow: bool = True,
     ):
@@ -297,6 +305,8 @@ class STS2RunEnv(gymnasium.Env):
         self.render_mode = render_mode
         self.act_count = act_count
         self.reward_shaping = reward_shaping
+        self.floor_progression_reward = floor_progression_reward
+        self.act_completion_reward = act_completion_reward
         self.run_state = run_state
         self.start_with_neow = start_with_neow
 
@@ -344,6 +354,8 @@ class STS2RunEnv(gymnasium.Env):
         self._step_count += 1
 
         reward = 0.0
+        previous_floor = self._mgr.run_state.total_floor
+        previous_act = self._mgr.run_state.current_act_index
         phase = self._mgr.phase
         actions = self._mgr.get_available_actions()
 
@@ -390,13 +402,24 @@ class STS2RunEnv(gymnasium.Env):
         if terminated or truncated:
             self._episode_ended = True
 
+        if self.reward_shaping:
+            run_state = self._mgr.run_state
+            floors_gained = max(run_state.total_floor - previous_floor, 0)
+            acts_completed = max(run_state.current_act_index - previous_act, 0)
+            if terminated and self._mgr.player_won and acts_completed == 0:
+                acts_completed = 1
+            reward += floors_gained * self.floor_progression_reward
+            reward += acts_completed * self.act_completion_reward
+
         if terminated:
-            reward = REWARD_WIN if self._mgr.player_won else REWARD_DEATH
+            reward += REWARD_WIN if self._mgr.player_won else REWARD_DEATH
         elif truncated:
-            reward = REWARD_DEATH
+            reward += REWARD_DEATH
 
         obs = self._encode_obs()
         info = self._build_info()
+        if terminated or truncated:
+            info["is_success"] = bool(terminated and self._mgr.player_won)
         return obs, float(reward), terminated, truncated, info
 
     def action_masks(self) -> np.ndarray:
