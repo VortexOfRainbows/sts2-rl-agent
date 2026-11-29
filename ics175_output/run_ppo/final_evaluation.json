@@ -6,16 +6,16 @@
   "win_rate": 0.0,
   "act_2_reach_rate": null,
   "act_3_reach_rate": null,
-  "mean_reward": -0.8226697676767677,
-  "mean_episode_length": 823.71,
-  "mean_floors": 7.06,
-  "max_floors": 16,
+  "mean_reward": -0.8115972351281685,
+  "mean_episode_length": 1732.95,
+  "mean_floors": 6.55,
+  "max_floors": 22,
   "episode_decks": [
     {
       "episode": 1,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "BODY_SLAM",
           "upgraded": false,
           "enchantments": {}
         },
@@ -36,6 +36,11 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "UNRELENTING",
           "upgraded": false,
           "enchantments": {}
         },
@@ -52,12 +57,9 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
+          "enchantments": {
+            "Nimble": 2
+          }
         },
         {
           "card_id": "BASH",
@@ -65,22 +67,32 @@
           "enchantments": {}
         },
         {
-          "card_id": "CRIMSON_MANTLE",
+          "card_id": "CINDER",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BLOOD_WALL",
+          "card_id": "BREAKTHROUGH",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "TWIN_STRIKE",
+          "card_id": "SPOILS_MAP",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "EXPECT_A_FIGHT",
+          "card_id": "SETUP_STRIKE_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "UPPERCUT",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FORGOTTEN_RITUAL",
           "upgraded": false,
           "enchantments": {}
         }
@@ -130,22 +142,22 @@
           "enchantments": {}
         },
         {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
           "card_id": "BASH",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "SWORD_BOOMERANG",
+          "card_id": "INJURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "SECOND_WIND",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "THUNDERCLAP",
+          "card_id": "TEAR_ASUNDER",
           "upgraded": false,
           "enchantments": {}
         },
@@ -155,7 +167,27 @@
           "enchantments": {}
         },
         {
-          "card_id": "GUILTY",
+          "card_id": "JUGGLING_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CINDER",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CINDER",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BODY_SLAM",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BREAKTHROUGH",
           "upgraded": false,
           "enchantments": {}
         }
@@ -215,7 +247,27 @@
           "enchantments": {}
         },
         {
-          "card_id": "FEEL_NO_PAIN_CARD",
+          "card_id": "INJURY",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DARK_EMBRACE_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HAVOC",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PERFECTED_STRIKE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "POMMEL_STRIKE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -247,16 +299,6 @@
         {
           "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
           "enchantments": {
             "Sown": 1
           }
@@ -264,9 +306,17 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Slither": 1
-          }
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -279,57 +329,12 @@
           "enchantments": {}
         },
         {
-          "card_id": "FINESSE",
+          "card_id": "GREED",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BREAKTHROUGH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HEADBUTT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CINDER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BURNING_PACT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SWORD_BOOMERANG",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SETUP_STRIKE_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ANGER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BATTLE_TRANCE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "PACTS_END",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STONE_ARMOR",
+          "card_id": "IRON_WAVE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -370,7 +375,7 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -390,6 +395,21 @@
         },
         {
           "card_id": "ANGER",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SETUP_STRIKE_CARD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "EXPECT_A_FIGHT",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HEMOKINESIS",
           "upgraded": false,
           "enchantments": {}
         },
@@ -399,12 +419,27 @@
           "enchantments": {}
         },
         {
-          "card_id": "EXPECT_A_FIGHT",
+          "card_id": "TRUE_GRIT",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "HEMOKINESIS",
+          "card_id": "STOKE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HAVOC",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ANGER",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "IRON_WAVE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -435,7 +470,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -455,7 +490,7 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -464,37 +499,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "FIEND_FIRE",
+          "card_id": "WRITHE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "UNRELENTING",
+          "card_id": "CINDER",
           "upgraded": false,
           "enchantments": {}
         },
         {
           "card_id": "CLUMSY",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "FINESSE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "EVIL_EYE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BREAKTHROUGH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TWIN_STRIKE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -504,7 +519,7 @@
       "episode": 7,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "STONE_ARMOR",
           "upgraded": false,
           "enchantments": {}
         },
@@ -525,6 +540,11 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TWIN_STRIKE",
           "upgraded": false,
           "enchantments": {}
         },
@@ -552,26 +572,6 @@
           "card_id": "EXPECT_A_FIGHT",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "THUNDERCLAP",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BODY_SLAM",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SPITE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CINDER",
-          "upgraded": false,
-          "enchantments": {}
         }
       ]
     },
@@ -585,7 +585,12 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -599,61 +604,27 @@
           "enchantments": {}
         },
         {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
-          "enchantments": {}
-        },
-        {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Slither": 1
-          }
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
-          "enchantments": {
-            "Sown": 1
-          }
+          "upgraded": false,
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
           "card_id": "BASH",
-          "upgraded": true,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ARMAMENTS",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TRUE_GRIT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "IRON_WAVE",
-          "upgraded": true,
-          "enchantments": {}
-        },
-        {
-          "card_id": "JUGGLING_CARD",
-          "upgraded": true,
-          "enchantments": {}
-        },
-        {
-          "card_id": "COLOSSUS_CARD",
           "upgraded": false,
           "enchantments": {}
         }
@@ -694,7 +665,7 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -709,26 +680,6 @@
         },
         {
           "card_id": "BASH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HEADBUTT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "VICIOUS_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "IRON_WAVE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TAUNT",
           "upgraded": false,
           "enchantments": {}
         }
@@ -760,29 +711,29 @@
         {
           "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "MANGLE",
-          "upgraded": true,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
           "enchantments": {
-            "Nimble": 2
+            "Sharp": 2
           }
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
         },
         {
           "card_id": "BASH",
@@ -790,22 +741,32 @@
           "enchantments": {}
         },
         {
-          "card_id": "TWIN_STRIKE",
+          "card_id": "INJURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BREAKTHROUGH",
+          "card_id": "STOKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "PILLAGE",
+          "card_id": "IRON_WAVE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "THUNDERCLAP",
+          "card_id": "SPOILS_MAP",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DISMANTLE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SWORD_BOOMERANG",
           "upgraded": false,
           "enchantments": {}
         }
@@ -863,46 +824,6 @@
           "card_id": "BASH",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "CRESCENT_SPEAR",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "GATHER_LIGHT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "PERFECTED_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOODLETTING",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CRIMSON_MANTLE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TWIN_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SETUP_STRIKE_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "JUGGLING_CARD",
-          "upgraded": false,
-          "enchantments": {}
         }
       ]
     },
@@ -910,7 +831,7 @@
       "episode": 12,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "ANGER",
           "upgraded": false,
           "enchantments": {}
         },
@@ -935,7 +856,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
+          "card_id": "MOLTEN_FIST",
           "upgraded": false,
           "enchantments": {}
         },
@@ -983,6 +904,11 @@
           "card_id": "HEADBUTT",
           "upgraded": false,
           "enchantments": {}
+        },
+        {
+          "card_id": "EXPECT_A_FIGHT",
+          "upgraded": false,
+          "enchantments": {}
         }
       ]
     },
@@ -990,27 +916,32 @@
       "episode": 13,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "card_id": "SPITE",
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FEED",
           "upgraded": false,
           "enchantments": {}
         },
@@ -1021,12 +952,7 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -1036,51 +962,131 @@
         },
         {
           "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ARMAMENTS",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "ASTRAL_PULSE",
+          "card_id": "HAVOC",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "GATHER_LIGHT",
+          "card_id": "BLOOD_WALL",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "HOWL_FROM_BEYOND",
+          "card_id": "INFERNO_CARD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BULLY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "HEMOKINESIS",
+          "card_id": "RAMPAGE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLOOD_WALL",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "SWORD_BOOMERANG",
+          "card_id": "INFERNO_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "FORGOTTEN_RITUAL",
+          "card_id": "SECOND_WIND",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "THINKING_AHEAD",
+          "card_id": "STOKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "RAGE_CARD",
+          "card_id": "CHARGE_BATTERY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "FEEL_NO_PAIN_CARD",
+          "card_id": "CLAW",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "OVERCLOCK",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FTL",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SUBROUTINE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FIGHT_THROUGH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ITERATION_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ICE_LANCE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HYPERBEAM",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CONSUMING_SHADOW",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "METEOR_STRIKE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FLAK_CANNON",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "COOLHEADED",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "UPROAR",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BOOST_AWAY",
           "upgraded": false,
           "enchantments": {}
         },
@@ -1090,7 +1096,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "HEADBUTT",
+          "card_id": "JUGGLING_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ANGER",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FEEL_NO_PAIN_CARD",
           "upgraded": false,
           "enchantments": {}
         }
@@ -1120,7 +1136,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "PANACHE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -1131,7 +1147,12 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -1146,12 +1167,7 @@
         },
         {
           "card_id": "SHRUG_IT_OFF",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "INFERNO_CARD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -1161,16 +1177,11 @@
         },
         {
           "card_id": "DEMON_FORM_CARD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "TREMBLE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HEADBUTT",
           "upgraded": false,
           "enchantments": {}
         }
@@ -1231,12 +1242,12 @@
         },
         {
           "card_id": "ASHEN_STRIKE",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "TREMBLE",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         }
       ]
@@ -1245,8 +1256,13 @@
       "episode": 16,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "ANGER",
           "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -1265,7 +1281,12 @@
           "enchantments": {}
         },
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "INFLAME",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TORIC_TOUGHNESS",
           "upgraded": false,
           "enchantments": {}
         },
@@ -1277,21 +1298,11 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": true,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
           "enchantments": {}
         },
         {
           "card_id": "BASH",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -1308,6 +1319,16 @@
           "card_id": "CINDER",
           "upgraded": false,
           "enchantments": {}
+        },
+        {
+          "card_id": "THUNDERCLAP",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "THUNDERCLAP",
+          "upgraded": false,
+          "enchantments": {}
         }
       ]
     },
@@ -1321,7 +1342,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -1331,7 +1352,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -1345,7 +1366,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "BATTLE_TRANCE",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -1361,26 +1382,6 @@
         },
         {
           "card_id": "BASH",
-          "upgraded": true,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CINDER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "THUNDERCLAP",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ASHEN_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TWIN_STRIKE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -1440,37 +1441,32 @@
           "enchantments": {}
         },
         {
-          "card_id": "CINDER",
+          "card_id": "INJURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "PERFECTED_STRIKE",
+          "card_id": "PYRE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "IRON_WAVE",
+          "card_id": "HOWL_FROM_BEYOND",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "IRON_WAVE",
+          "card_id": "BARRICADE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "MOLTEN_FIST",
+          "card_id": "HAVOC",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "TWIN_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "WHIRLWIND",
+          "card_id": "HEADBUTT",
           "upgraded": false,
           "enchantments": {}
         }
@@ -1481,82 +1477,72 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CRUELTY_CARD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "GREED",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "VOLLEY",
-          "upgraded": false,
+          "card_id": "PERFECTED_STRIKE",
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "RAGE_CARD",
-          "upgraded": false,
+          "card_id": "CINDER",
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "TWIN_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CLUMSY",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "MOLTEN_FIST",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STOMP",
-          "upgraded": false,
+          "card_id": "HEMOKINESIS",
+          "upgraded": true,
           "enchantments": {}
         }
       ]
@@ -1615,22 +1601,22 @@
           "enchantments": {}
         },
         {
+          "card_id": "INJURY",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
           "card_id": "CINDER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BODY_SLAM",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STOMP",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TWIN_STRIKE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -1671,7 +1657,7 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -1690,37 +1676,27 @@
           "enchantments": {}
         },
         {
-          "card_id": "HEMOKINESIS",
+          "card_id": "GREED",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "SECOND_WIND",
+          "card_id": "CINDER",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "PERFECTED_STRIKE",
+          "card_id": "TRUE_GRIT",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "UNRELENTING",
+          "card_id": "HELLRAISER_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "CLUMSY",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "RUPTURE_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "EXPECT_A_FIGHT",
+          "card_id": "SWORD_BOOMERANG",
           "upgraded": false,
           "enchantments": {}
         }
@@ -1741,7 +1717,12 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -1750,11 +1731,6 @@
           "enchantments": {}
         },
         {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
-          "enchantments": {}
-        },
-        {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
@@ -1771,71 +1747,11 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
           "card_id": "BASH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "NEOWS_FURY",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BREAKTHROUGH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HAVOC",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BYRDONIS_EGG",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ARMAMENTS",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HAVOC",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOODLETTING",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CINDER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "POMMEL_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "EXPECT_A_FIGHT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TRUE_GRIT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CRIMSON_MANTLE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -1893,66 +1809,6 @@
           "card_id": "BASH",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "POMMEL_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "POMMEL_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HEADBUTT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "PERFECTED_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "POMMEL_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TREMBLE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "OMNISLICE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "INFERNAL_BLADE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TREMBLE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SWORD_BOOMERANG",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STOMP",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "UPPERCUT",
-          "upgraded": false,
-          "enchantments": {}
         }
       ]
     },
@@ -1990,7 +1846,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "FIGHT_ME",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -2010,7 +1866,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "TWIN_STRIKE",
+          "card_id": "GREED",
           "upgraded": false,
           "enchantments": {}
         },
@@ -2020,12 +1876,27 @@
           "enchantments": {}
         },
         {
-          "card_id": "BLOODLETTING",
+          "card_id": "TWIN_STRIKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "THUNDERCLAP",
+          "card_id": "SHRUG_IT_OFF",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TRUE_GRIT",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FLAME_BARRIER_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TRUE_GRIT",
           "upgraded": false,
           "enchantments": {}
         }
@@ -2085,12 +1956,27 @@
           "enchantments": {}
         },
         {
-          "card_id": "BLADE_DANCE",
+          "card_id": "INJURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "TACTICIAN",
+          "card_id": "UNMOVABLE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "UPPERCUT",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STAMPEDE_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BURNING_PACT",
           "upgraded": false,
           "enchantments": {}
         },
@@ -2100,12 +1986,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "STOMP",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "PURITY",
+          "card_id": "BREAKTHROUGH",
           "upgraded": false,
           "enchantments": {}
         }
@@ -2121,7 +2002,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -2161,21 +2042,6 @@
         },
         {
           "card_id": "BASH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "INFERNAL_BLADE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ARMAMENTS",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "POMMEL_STRIKE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -2186,37 +2052,37 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
           "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -2231,26 +2097,56 @@
         },
         {
           "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STOKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "SETUP_STRIKE_CARD",
+          "card_id": "BREAKTHROUGH",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "MOLTEN_FIST",
+          "card_id": "INJURY",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "AGGRESSION_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ANGER",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PERFECTED_STRIKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
           "card_id": "BLUDGEON",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PERFECTED_STRIKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "EXPECT_A_FIGHT",
+          "card_id": "VICIOUS_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CRUELTY_CARD",
           "upgraded": false,
           "enchantments": {}
         }
@@ -2310,12 +2206,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "DREDGE",
+          "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "DREDGE",
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CINDER",
           "upgraded": false,
           "enchantments": {}
         }
@@ -2325,7 +2226,7 @@
       "episode": 29,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "SETUP_STRIKE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -2350,7 +2251,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
+          "card_id": "DARK_EMBRACE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -2375,12 +2276,12 @@
           "enchantments": {}
         },
         {
-          "card_id": "FASTEN",
+          "card_id": "DOMINATE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "HEADBUTT",
+          "card_id": "VICIOUS_CARD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -2390,32 +2291,22 @@
           "enchantments": {}
         },
         {
-          "card_id": "FISTICUFFS",
+          "card_id": "BULLY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "CINDER",
+          "card_id": "VOLLEY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "RAMPAGE",
+          "card_id": "SWORD_BOOMERANG",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "DISMANTLE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DISMANTLE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BARRICADE_CARD",
+          "card_id": "ANGER",
           "upgraded": false,
           "enchantments": {}
         }
@@ -2426,7 +2317,7 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -2446,7 +2337,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -2461,7 +2352,7 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -2471,41 +2362,21 @@
         },
         {
           "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "LEADING_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DODGE_AND_ROLL",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "RUPTURE_CARD",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
         {
           "card_id": "INFERNAL_BLADE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ANGER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLUDGEON",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "FIGHT_ME",
           "upgraded": false,
           "enchantments": {}
         }
@@ -2565,27 +2436,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "PROWESS",
+          "card_id": "SHAME",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BLOODLETTING",
+          "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "HOWL_FROM_BEYOND",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "FEED",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOOD_WALL",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -2595,12 +2456,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "BREAKTHROUGH",
+          "card_id": "CINDER",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "STAMPEDE_CARD",
+          "card_id": "SWORD_BOOMERANG",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "THUNDERCLAP",
           "upgraded": false,
           "enchantments": {}
         }
@@ -2611,7 +2477,12 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -2621,17 +2492,12 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -2641,15 +2507,13 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Nimble": 2
-          }
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -2658,12 +2522,44 @@
         },
         {
           "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "RAGE_CARD",
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "RUPTURE_CARD",
           "upgraded": true,
+          "enchantments": {
+            "Swift": 2
+          }
+        },
+        {
+          "card_id": "IRON_WAVE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HEADBUTT",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SECOND_WIND",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CINDER",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -2672,27 +2568,12 @@
           "enchantments": {}
         },
         {
-          "card_id": "DISMANTLE",
+          "card_id": "FEEL_NO_PAIN_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "UPPERCUT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DISMANTLE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "RAGE_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HELLRAISER_CARD",
+          "card_id": "BLUDGEON",
           "upgraded": false,
           "enchantments": {}
         }
@@ -2702,8 +2583,23 @@
       "episode": 33,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "ARMAMENTS",
           "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -2712,33 +2608,18 @@
           "enchantments": {}
         },
         {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "card_id": "SETUP_STRIKE_CARD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -2748,21 +2629,51 @@
         },
         {
           "card_id": "BASH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "NEOWS_FURY",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "SETUP_STRIKE_CARD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "RAMPAGE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DRUM_OF_BATTLE_CARD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CASCADE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TRUE_GRIT",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLOOD_WALL",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ANGER",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "MOLTEN_FIST",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CINDER",
           "upgraded": false,
           "enchantments": {}
         }
@@ -2788,7 +2699,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -2802,7 +2713,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "DARK_EMBRACE_CARD",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -2822,13 +2733,13 @@
           "enchantments": {}
         },
         {
-          "card_id": "PROWESS",
+          "card_id": "GREED",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "EVIL_EYE",
-          "upgraded": true,
+          "card_id": "HOWL_FROM_BEYOND",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -2843,6 +2754,31 @@
         },
         {
           "card_id": "PERFECTED_STRIKE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ARMAMENTS",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PRIMAL_FORCE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLOOD_WALL",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "JUGGLING_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "THE_BOMB_CARD",
           "upgraded": false,
           "enchantments": {}
         }
@@ -2902,29 +2838,11 @@
           "enchantments": {}
         },
         {
-          "card_id": "STOKE",
+          "card_id": "BURNING_PACT",
           "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STAMPEDE_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "FIGHT_ME",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "IRON_WAVE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "IRON_WAVE",
-          "upgraded": false,
-          "enchantments": {}
+          "enchantments": {
+            "Glam": 1
+          }
         },
         {
           "card_id": "CLUMSY",
@@ -2958,17 +2876,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CINDER",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -2979,6 +2887,16 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -2987,32 +2905,32 @@
           "enchantments": {}
         },
         {
-          "card_id": "BODY_SLAM",
+          "card_id": "CRUELTY_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BREAKTHROUGH",
+          "card_id": "DEBT",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BYRDONIS_EGG",
+          "card_id": "INJURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "HOWL_FROM_BEYOND",
+          "card_id": "SETUP_STRIKE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "THUNDERCLAP",
+          "card_id": "POMMEL_STRIKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "COLOSSUS_CARD",
+          "card_id": "FLAME_BARRIER_CARD",
           "upgraded": false,
           "enchantments": {}
         }
@@ -3054,9 +2972,7 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Sown": 1
-          }
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -3066,9 +2982,7 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Nimble": 2
-          }
+          "enchantments": {}
         },
         {
           "card_id": "BASH",
@@ -3076,22 +2990,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "SECOND_WIND",
+          "card_id": "DECAY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BULLY",
+          "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "TAUNT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SETUP_STRIKE_CARD",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         }
@@ -3113,31 +3022,29 @@
         {
           "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {
-            "Nimble": 2
-          }
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
           "enchantments": {
             "Sown": 1
           }
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -3152,22 +3059,16 @@
         {
           "card_id": "BASH",
           "upgraded": false,
-          "enchantments": {}
+          "enchantments": {
+            "Sharp": 2
+          }
         },
         {
           "card_id": "PERFECTED_STRIKE",
           "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "PERFECTED_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CINDER",
-          "upgraded": false,
-          "enchantments": {}
+          "enchantments": {
+            "Glam": 1
+          }
         },
         {
           "card_id": "BLOODLETTING",
@@ -3190,14 +3091,21 @@
           "enchantments": {}
         },
         {
-          "card_id": "SHRUG_IT_OFF",
+          "card_id": "HAVOC",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "CRUELTY_CARD",
+          "card_id": "TREMBLE",
           "upgraded": false,
           "enchantments": {}
+        },
+        {
+          "card_id": "TWIN_STRIKE",
+          "upgraded": false,
+          "enchantments": {
+            "Glam": 1
+          }
         }
       ]
     },
@@ -3251,31 +3159,6 @@
         },
         {
           "card_id": "BASH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SWORD_BOOMERANG",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "PERFECTED_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "FIGHT_ME",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SECOND_WIND",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SWORD_BOOMERANG",
           "upgraded": false,
           "enchantments": {}
         }
@@ -3336,16 +3219,21 @@
         },
         {
           "card_id": "SWORD_BOOMERANG",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "COLOSSUS_CARD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STOMP",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SPOILS_MAP",
           "upgraded": false,
           "enchantments": {}
         }
@@ -3407,12 +3295,9 @@
         {
           "card_id": "BODY_SLAM",
           "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BREAKTHROUGH",
-          "upgraded": false,
-          "enchantments": {}
+          "enchantments": {
+            "Glam": 1
+          }
         }
       ]
     },
@@ -3420,7 +3305,7 @@
       "episode": 42,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "BRAND",
           "upgraded": false,
           "enchantments": {}
         },
@@ -3436,21 +3321,21 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
         {
           "card_id": "SECOND_WIND",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ONE_TWO_PUNCH_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -3478,11 +3363,6 @@
           "card_id": "HAVOC",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "SETUP_STRIKE_CARD",
-          "upgraded": false,
-          "enchantments": {}
         }
       ]
     },
@@ -3490,7 +3370,7 @@
       "episode": 43,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "ANGER",
           "upgraded": false,
           "enchantments": {}
         },
@@ -3515,7 +3395,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
+          "card_id": "OFFERING",
           "upgraded": false,
           "enchantments": {}
         },
@@ -3556,6 +3436,36 @@
         },
         {
           "card_id": "PILLAGE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STOMP",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "RAGE_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DRUM_OF_BATTLE_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLOOD_WALL",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TREMBLE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "RUPTURE_CARD",
           "upgraded": false,
           "enchantments": {}
         }
@@ -3616,11 +3526,46 @@
         },
         {
           "card_id": "BURNING_PACT",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "BYRDONIS_EGG",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "RAMPAGE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SPITE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SHRUG_IT_OFF",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HOWL_FROM_BEYOND",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ASHEN_STRIKE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "POOR_SLEEP",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HAVOC",
           "upgraded": false,
           "enchantments": {}
         }
@@ -3670,7 +3615,22 @@
           "enchantments": {}
         },
         {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
           "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -3685,22 +3645,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "CLUMSY",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BYRDONIS_EGG",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
           "card_id": "BURNING_PACT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "GUILTY",
           "upgraded": false,
           "enchantments": {}
         }
@@ -3760,22 +3705,27 @@
           "enchantments": {}
         },
         {
-          "card_id": "BREAKTHROUGH",
+          "card_id": "TWIN_STRIKE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "POMMEL_STRIKE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BURNING_PACT",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HAVOC",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "STOMP",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SHRUG_IT_OFF",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "INFLAME",
+          "card_id": "ONE_TWO_PUNCH_CARD",
           "upgraded": false,
           "enchantments": {}
         }
@@ -3785,7 +3735,7 @@
       "episode": 47,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "VICIOUS_CARD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -3810,7 +3760,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
+          "card_id": "PYRE",
           "upgraded": false,
           "enchantments": {}
         },
@@ -3835,17 +3785,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "BLOOD_WALL",
+          "card_id": "WRITHE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "HEMOKINESIS",
+          "card_id": "NEOWS_FURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BULLY",
+          "card_id": "INFERNO_CARD",
           "upgraded": false,
           "enchantments": {}
         }
@@ -3856,32 +3806,27 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -3891,42 +3836,32 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "GREED",
           "upgraded": false,
           "enchantments": {}
         },
         {
           "card_id": "TREMBLE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TWIN_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "UPPERCUT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOODLETTING",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HEADBUTT",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         }
       ]
@@ -3961,7 +3896,7 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -3971,8 +3906,10 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
-          "enchantments": {}
+          "upgraded": false,
+          "enchantments": {
+            "Nimble": 2
+          }
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -3985,17 +3922,27 @@
           "enchantments": {}
         },
         {
+          "card_id": "DEBT",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
           "card_id": "NEOWS_FURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "ARMAMENTS",
+          "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BLOODLETTING",
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "THUNDERCLAP",
           "upgraded": false,
           "enchantments": {}
         }
@@ -4016,7 +3963,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -4035,7 +3982,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "FEED",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4051,61 +3998,6 @@
         },
         {
           "card_id": "BASH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOODLETTING",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "POMMEL_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CLUMSY",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SETUP_STRIKE_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STOMP",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TREMBLE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SWORD_BOOMERANG",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "INFERNO_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TRUE_GRIT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ARMAMENTS",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HOWL_FROM_BEYOND",
           "upgraded": false,
           "enchantments": {}
         }
@@ -4136,27 +4028,27 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
           "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -4165,22 +4057,37 @@
           "enchantments": {}
         },
         {
-          "card_id": "STOMP",
+          "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "HEADBUTT",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "SWORD_BOOMERANG",
+          "card_id": "BURNING_PACT",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "HAVOC",
+          "card_id": "TREMBLE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ANGER",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ARMAMENTS",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "EXPECT_A_FIGHT",
           "upgraded": false,
           "enchantments": {}
         }
@@ -4190,7 +4097,7 @@
       "episode": 52,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "BATTLE_TRANCE",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4215,7 +4122,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
+          "card_id": "BLOODLETTING",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4240,7 +4147,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "MOLTEN_FIST",
+          "card_id": "RAGE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4255,17 +4162,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "UNRELENTING",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "FIEND_FIRE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "PERFECTED_STRIKE",
+          "card_id": "TEAR_ASUNDER",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4275,7 +4172,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "HAVOC",
+          "card_id": "INFLAME",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SPITE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HEMOKINESIS",
           "upgraded": false,
           "enchantments": {}
         }
@@ -4285,7 +4192,7 @@
       "episode": 53,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "HEADBUTT",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4310,7 +4217,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
+          "card_id": "BRAND",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4335,32 +4242,12 @@
           "enchantments": {}
         },
         {
-          "card_id": "RUPTURE_CARD",
+          "card_id": "SETUP_STRIKE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "SECOND_WIND",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "INFERNO_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOOD_WALL",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "POMMEL_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BODY_SLAM",
+          "card_id": "UNMOVABLE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -4371,72 +4258,77 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "BASH",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "HAVOC",
-          "upgraded": false,
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "INFERNO_CARD",
-          "upgraded": false,
+          "card_id": "HEADBUTT",
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "SECOND_WIND",
-          "upgraded": false,
+          "card_id": "BODY_SLAM",
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "BLOODLETTING",
-          "upgraded": false,
+          "card_id": "FIGHT_ME",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SPITE",
+          "upgraded": true,
           "enchantments": {}
         }
       ]
@@ -4495,7 +4387,22 @@
           "enchantments": {}
         },
         {
-          "card_id": "NEOWS_FURY",
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SETUP_STRIKE_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TREMBLE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -4555,52 +4462,34 @@
           "enchantments": {}
         },
         {
-          "card_id": "LEADING_STRIKE",
+          "card_id": "RAGE_CARD",
+          "upgraded": false,
+          "enchantments": {
+            "Glam": 1
+          }
+        },
+        {
+          "card_id": "TWIN_STRIKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "ABRASIVE",
+          "card_id": "TWIN_STRIKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "DRUM_OF_BATTLE_CARD",
+          "card_id": "SWORD_BOOMERANG",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "PERFECTED_STRIKE",
+          "card_id": "STAMPEDE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "FIGHT_ME",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "FIGHT_ME",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TRUE_GRIT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DRUM_OF_BATTLE_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOODLETTING",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "RAMPAGE",
+          "card_id": "ASHEN_STRIKE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -4610,7 +4499,7 @@
       "episode": 57,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "SHRUG_IT_OFF",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4635,7 +4524,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
+          "card_id": "SWORD_BOOMERANG",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4673,11 +4562,6 @@
           "card_id": "TREMBLE",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "SHRUG_IT_OFF",
-          "upgraded": false,
-          "enchantments": {}
         }
       ]
     },
@@ -4701,7 +4585,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -4717,9 +4601,7 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Sown": 1
-          }
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -4737,52 +4619,22 @@
           "enchantments": {}
         },
         {
-          "card_id": "COLOSSUS_CARD",
-          "upgraded": false,
+          "card_id": "FLAME_BARRIER_CARD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "MOLTEN_FIST",
-          "upgraded": false,
+          "card_id": "POMMEL_STRIKE",
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "CLUMSY",
-          "upgraded": false,
+          "card_id": "ANGER",
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "TAUNT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "PERFECTED_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "WHIRLWIND",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "FEEL_NO_PAIN_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CINDER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SPITE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOOD_WALL",
+          "card_id": "BULLY",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4793,11 +4645,26 @@
         },
         {
           "card_id": "RAGE_CARD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "ARMAMENTS",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CINDER",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "COLOSSUS_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "WHIRLWIND",
           "upgraded": false,
           "enchantments": {}
         }
@@ -4828,11 +4695,6 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4848,7 +4710,12 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -4859,6 +4726,13 @@
         {
           "card_id": "HEADBUTT",
           "upgraded": false,
+          "enchantments": {
+            "Glam": 1
+          }
+        },
+        {
+          "card_id": "BURNING_PACT",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -4867,7 +4741,14 @@
           "enchantments": {}
         },
         {
-          "card_id": "CINDER",
+          "card_id": "TRUE_GRIT",
+          "upgraded": false,
+          "enchantments": {
+            "Glam": 1
+          }
+        },
+        {
+          "card_id": "SECOND_WIND",
           "upgraded": false,
           "enchantments": {}
         }
@@ -4897,7 +4778,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "TORIC_TOUGHNESS",
           "upgraded": false,
           "enchantments": {}
         },
@@ -4905,13 +4786,6 @@
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {
-            "Sown": 1
-          }
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -4929,9 +4803,21 @@
           "enchantments": {}
         },
         {
-          "card_id": "CINDER",
+          "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CINDER",
+          "upgraded": false,
+          "enchantments": {
+            "Sown": 1
+          }
         },
         {
           "card_id": "ANGER",
@@ -4944,7 +4830,12 @@
           "enchantments": {}
         },
         {
-          "card_id": "FEEL_NO_PAIN_CARD",
+          "card_id": "INFERNO_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FORGOTTEN_RITUAL",
           "upgraded": false,
           "enchantments": {}
         }
@@ -4955,27 +4846,27 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -5004,22 +4895,42 @@
           "enchantments": {}
         },
         {
-          "card_id": "DOMINATE",
+          "card_id": "INJURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "TREMBLE",
+          "card_id": "AGGRESSION_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "PACTS_END",
+          "card_id": "STAMPEDE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "SHRUG_IT_OFF",
+          "card_id": "UPPERCUT",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BODY_SLAM",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "MOLTEN_FIST",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TWIN_STRIKE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "THUNDERCLAP",
           "upgraded": false,
           "enchantments": {}
         }
@@ -5077,21 +4988,6 @@
           "card_id": "BASH",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "SHRUG_IT_OFF",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOOD_WALL",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "POMMEL_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
         }
       ]
     },
@@ -5139,8 +5035,23 @@
           "enchantments": {}
         },
         {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
           "card_id": "BASH",
           "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -5154,7 +5065,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "DISMANTLE",
+          "card_id": "FORGOTTEN_RITUAL",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLOOD_WALL",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "POOR_SLEEP",
           "upgraded": false,
           "enchantments": {}
         }
@@ -5212,51 +5133,6 @@
           "card_id": "BASH",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "EXPECT_A_FIGHT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SETUP_STRIKE_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TRUE_GRIT",
-          "upgraded": true,
-          "enchantments": {}
-        },
-        {
-          "card_id": "MOLTEN_FIST",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "IRON_WAVE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SETUP_STRIKE_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOOD_WALL",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "EVIL_EYE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "JUGGLING_CARD",
-          "upgraded": false,
-          "enchantments": {}
         }
       ]
     },
@@ -5295,7 +5171,7 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -5314,22 +5190,37 @@
           "enchantments": {}
         },
         {
+          "card_id": "INJURY",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEMON_FORM_CARD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
           "card_id": "SHRUG_IT_OFF",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "STAMPEDE_CARD",
+          "card_id": "SWORD_BOOMERANG",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "CINDER",
+          "card_id": "STOMP",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "CLUMSY",
+          "card_id": "IRON_WAVE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BODY_SLAM",
           "upgraded": false,
           "enchantments": {}
         }
@@ -5359,7 +5250,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "HOWL_FROM_BEYOND",
           "upgraded": false,
           "enchantments": {}
         },
@@ -5385,26 +5276,21 @@
         },
         {
           "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "GREED",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLOODLETTING",
           "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "BLOODLETTING",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
           "card_id": "VICIOUS_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOODLETTING",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ARMAMENTS",
           "upgraded": false,
           "enchantments": {}
         }
@@ -5414,7 +5300,7 @@
       "episode": 67,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "BARRICADE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -5439,7 +5325,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
+          "card_id": "DOMINATE",
           "upgraded": false,
           "enchantments": {}
         },
@@ -5469,17 +5355,27 @@
           "enchantments": {}
         },
         {
-          "card_id": "SPITE",
+          "card_id": "FLAME_BARRIER_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "DARK_SHACKLES",
+          "card_id": "MOLTEN_FIST",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "WHIRLWIND",
+          "card_id": "BLOOD_WALL",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "THUNDERCLAP",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HAVOC",
           "upgraded": false,
           "enchantments": {}
         }
@@ -5489,7 +5385,7 @@
       "episode": 68,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "BATTLE_TRANCE",
           "upgraded": false,
           "enchantments": {}
         },
@@ -5510,6 +5406,11 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "EXPECT_A_FIGHT",
           "upgraded": false,
           "enchantments": {}
         },
@@ -5521,9 +5422,7 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Slither": 1
-          }
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -5554,41 +5453,6 @@
           "card_id": "POMMEL_STRIKE",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "ASHEN_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "GUILTY",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "EXPECT_A_FIGHT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CINDER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ASHEN_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HAVOC",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BATTLE_TRANCE",
-          "upgraded": false,
-          "enchantments": {}
         }
       ]
     },
@@ -5602,7 +5466,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -5628,9 +5492,7 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Sown": 1
-          }
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -5646,37 +5508,12 @@
           "card_id": "BASH",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "BREAKTHROUGH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HAVOC",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "MANGLE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "FORGOTTEN_RITUAL",
-          "upgraded": false,
-          "enchantments": {}
         }
       ]
     },
     {
       "episode": 70,
       "cards": [
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
         {
           "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
@@ -5724,21 +5561,31 @@
         },
         {
           "card_id": "THUNDERCLAP",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "FORGOTTEN_RITUAL",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "TRUE_GRIT",
-          "upgraded": false,
+          "card_id": "PERFECTED_STRIKE",
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "BLOOD_WALL",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CINDER",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TAUNT",
           "upgraded": false,
           "enchantments": {}
         }
@@ -5768,7 +5615,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "TORIC_TOUGHNESS",
           "upgraded": false,
           "enchantments": {}
         },
@@ -5780,9 +5627,7 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Slither": 1
-          }
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -5792,19 +5637,21 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Nimble": 2
-          }
+          "enchantments": {}
         },
         {
           "card_id": "BASH",
           "upgraded": false,
-          "enchantments": {}
+          "enchantments": {
+            "Sharp": 2
+          }
         },
         {
           "card_id": "BREAKTHROUGH",
           "upgraded": false,
-          "enchantments": {}
+          "enchantments": {
+            "Glam": 1
+          }
         },
         {
           "card_id": "TRUE_GRIT",
@@ -5820,6 +5667,18 @@
           "card_id": "JUGGLING_CARD",
           "upgraded": false,
           "enchantments": {}
+        },
+        {
+          "card_id": "HEMOKINESIS",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "COLOSSUS_CARD",
+          "upgraded": false,
+          "enchantments": {
+            "Glam": 1
+          }
         }
       ]
     },
@@ -5868,7 +5727,7 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -5877,22 +5736,12 @@
           "enchantments": {}
         },
         {
+          "card_id": "GREED",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
           "card_id": "ASHEN_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HAVOC",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CRUELTY_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HOWL_FROM_BEYOND",
           "upgraded": false,
           "enchantments": {}
         }
@@ -5932,7 +5781,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "VICIOUS_CARD",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -5952,42 +5801,42 @@
           "enchantments": {}
         },
         {
-          "card_id": "ANGER",
+          "card_id": "INJURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "PERFECTED_STRIKE",
+          "card_id": "JUGGERNAUT_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BYRDONIS_EGG",
+          "card_id": "BATTLE_TRANCE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "CLUMSY",
+          "card_id": "TWIN_STRIKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "TRUE_GRIT",
+          "card_id": "WHIRLWIND",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "DOMINATE",
+          "card_id": "FIGHT_ME",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "PRODUCTION",
+          "card_id": "FLAME_BARRIER_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "PERFECTED_STRIKE",
+          "card_id": "CINDER",
           "upgraded": false,
           "enchantments": {}
         }
@@ -6037,27 +5886,52 @@
           "enchantments": {}
         },
         {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
           "card_id": "BASH",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "HOWL_FROM_BEYOND",
+          "card_id": "OFFERING",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "GUILTY",
+          "card_id": "SHRUG_IT_OFF",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STONE_ARMOR",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BLUDGEON",
+          "card_id": "TRUE_GRIT",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "INFLAME",
+          "card_id": "BLOOD_WALL",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CINDER",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "UPPERCUT",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "EVIL_EYE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -6067,8 +5941,8 @@
       "episode": 75,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "card_id": "ASHEN_STRIKE",
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -6078,16 +5952,21 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "AGGRESSION_CARD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -6108,11 +5987,16 @@
         },
         {
           "card_id": "BASH",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "BODY_SLAM",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SHRUG_IT_OFF",
           "upgraded": false,
           "enchantments": {}
         }
@@ -6152,7 +6036,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "CRIMSON_MANTLE",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": true,
           "enchantments": {}
         },
@@ -6174,16 +6058,13 @@
         {
           "card_id": "ARMAMENTS",
           "upgraded": true,
-          "enchantments": {}
+          "enchantments": {
+            "Glam": 1
+          }
         },
         {
-          "card_id": "MOLTEN_FIST",
-          "upgraded": true,
-          "enchantments": {}
-        },
-        {
-          "card_id": "EXPECT_A_FIGHT",
-          "upgraded": true,
+          "card_id": "CRIMSON_MANTLE",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -6197,7 +6078,31 @@
           "enchantments": {}
         },
         {
-          "card_id": "THUNDERCLAP",
+          "card_id": "CINDER",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SECOND_WIND",
+          "upgraded": false,
+          "enchantments": {
+            "Glam": 1
+          }
+        },
+        {
+          "card_id": "PERFECTED_STRIKE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BREAKTHROUGH",
+          "upgraded": false,
+          "enchantments": {
+            "Glam": 1
+          }
+        },
+        {
+          "card_id": "STOKE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -6238,10 +6143,8 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
-          "enchantments": {
-            "Sown": 1
-          }
+          "upgraded": false,
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -6260,37 +6163,12 @@
         },
         {
           "card_id": "BODY_SLAM",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STOMP",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "BLOOD_WALL",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ANGER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOOD_WALL",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TRUE_GRIT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "RAMPAGE",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         }
       ]
@@ -6300,7 +6178,12 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -6310,17 +6193,12 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -6331,9 +6209,7 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Sown": 1
-          }
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -6351,22 +6227,24 @@
           "enchantments": {}
         },
         {
-          "card_id": "DEMON_FORM_CARD",
-          "upgraded": false,
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "ASHEN_STRIKE",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {}
+          "enchantments": {
+            "Sown": 1
+          }
         },
         {
           "card_id": "BODY_SLAM",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "SETUP_STRIKE_CARD",
+          "card_id": "SHRUG_IT_OFF",
           "upgraded": false,
           "enchantments": {}
         },
@@ -6376,27 +6254,37 @@
           "enchantments": {}
         },
         {
-          "card_id": "ANGER",
+          "card_id": "BLOOD_WALL",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "IRON_WAVE",
+          "card_id": "HEADBUTT",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "SETUP_STRIKE_CARD",
+          "card_id": "BLOOD_WALL",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "MOLTEN_FIST",
+          "card_id": "AGGRESSION_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "VICIOUS_CARD",
+          "card_id": "DISMANTLE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BODY_SLAM",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BURNING_PACT",
           "upgraded": false,
           "enchantments": {}
         }
@@ -6456,17 +6344,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "COLOSSUS_CARD",
+          "card_id": "WRITHE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "SHRUG_IT_OFF",
-          "upgraded": true,
+          "card_id": "NEOWS_FURY",
+          "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "PERFECTED_STRIKE",
+          "card_id": "FORGOTTEN_RITUAL",
           "upgraded": false,
           "enchantments": {}
         }
@@ -6497,7 +6385,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -6526,7 +6414,22 @@
           "enchantments": {}
         },
         {
-          "card_id": "BARRICADE_CARD",
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLOODLETTING",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HOWL_FROM_BEYOND",
           "upgraded": false,
           "enchantments": {}
         },
@@ -6536,17 +6439,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "ARMAMENTS",
+          "card_id": "PERFECTED_STRIKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "SPITE",
+          "card_id": "BLUDGEON",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "TREMBLE",
+          "card_id": "THUNDERCLAP",
           "upgraded": false,
           "enchantments": {}
         }
@@ -6557,44 +6460,29 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
           "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
           "enchantments": {
-            "Nimble": 2
+            "Sharp": 2
           }
         },
         {
@@ -6603,13 +6491,53 @@
           "enchantments": {}
         },
         {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
           "card_id": "BASH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HEADBUTT",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TRUE_GRIT",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CINDER",
           "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "BLUDGEON",
-          "upgraded": true,
+          "card_id": "EVIL_EYE",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -6618,18 +6546,8 @@
           "enchantments": {}
         },
         {
-          "card_id": "TWIN_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "WHIRLWIND",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DRUM_OF_BATTLE_CARD",
-          "upgraded": false,
+          "card_id": "AGGRESSION_CARD",
+          "upgraded": true,
           "enchantments": {}
         }
       ]
@@ -6688,8 +6606,13 @@
           "enchantments": {}
         },
         {
-          "card_id": "SECOND_WIND",
+          "card_id": "GREED",
           "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SECOND_WIND",
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -6701,6 +6624,21 @@
           "card_id": "BLOODLETTING",
           "upgraded": false,
           "enchantments": {}
+        },
+        {
+          "card_id": "ASHEN_STRIKE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PYRE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLUDGEON",
+          "upgraded": false,
+          "enchantments": {}
         }
       ]
     },
@@ -6709,50 +6647,50 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
           "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STRIKE_IRONCLAD",
           "upgraded": true,
           "enchantments": {
-            "Nimble": 2
+            "Sharp": 2
           }
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
         },
         {
           "card_id": "BASH",
@@ -6761,13 +6699,42 @@
         },
         {
           "card_id": "ARMAMENTS",
-          "upgraded": false,
-          "enchantments": {}
+          "upgraded": true,
+          "enchantments": {
+            "Glam": 1
+          }
         },
         {
           "card_id": "ARMAMENTS",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
+        },
+        {
+          "card_id": "TREMBLE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HAVOC",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "IMPERVIOUS",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DOMINATE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BURNING_PACT",
+          "upgraded": true,
+          "enchantments": {
+            "Glam": 1
+          }
         }
       ]
     },
@@ -6823,38 +6790,6 @@
           "card_id": "BASH",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "PANIC_BUTTON",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SECOND_WIND",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ANGER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SWORD_BOOMERANG",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TRUE_GRIT",
-          "upgraded": false,
-          "enchantments": {
-            "Nimble": 2
-          }
-        },
-        {
-          "card_id": "BREAKTHROUGH",
-          "upgraded": false,
-          "enchantments": {}
         }
       ]
     },
@@ -6863,22 +6798,22 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -6888,54 +6823,69 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BASH",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLOODLETTING",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ANGER",
+          "upgraded": true,
           "enchantments": {
             "Sown": 1
           }
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BASH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOODLETTING",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ANGER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SPITE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SETUP_STRIKE_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
           "card_id": "ARMAMENTS",
-          "upgraded": false,
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HOWL_FROM_BEYOND",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TWIN_STRIKE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STOKE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DOMINATE",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HEMOKINESIS",
+          "upgraded": true,
           "enchantments": {}
         }
       ]
@@ -6945,17 +6895,12 @@
       "cards": [
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -6969,8 +6914,8 @@
           "enchantments": {}
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -6980,7 +6925,12 @@
         },
         {
           "card_id": "DEFEND_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -6994,17 +6944,27 @@
           "enchantments": {}
         },
         {
-          "card_id": "ARMAMENTS",
+          "card_id": "INJURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BODY_SLAM",
+          "card_id": "CRIMSON_MANTLE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "STAMPEDE_CARD",
           "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "INFERNAL_BLADE",
+          "card_id": "BULLY",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "EVIL_EYE",
           "upgraded": false,
           "enchantments": {}
         },
@@ -7014,22 +6974,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "TEAR_ASUNDER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "THUNDERCLAP",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
           "card_id": "ONE_TWO_PUNCH_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ASHEN_STRIKE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -7089,9 +7034,11 @@
           "enchantments": {}
         },
         {
-          "card_id": "CINDER",
+          "card_id": "FEEL_NO_PAIN_CARD",
           "upgraded": false,
-          "enchantments": {}
+          "enchantments": {
+            "Glam": 1
+          }
         },
         {
           "card_id": "PERFECTED_STRIKE",
@@ -7114,7 +7061,7 @@
       "episode": 88,
       "cards": [
         {
-          "card_id": "STRIKE_IRONCLAD",
+          "card_id": "SPITE",
           "upgraded": false,
           "enchantments": {}
         },
@@ -7139,7 +7086,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "DEFEND_IRONCLAD",
+          "card_id": "BURNING_PACT",
           "upgraded": false,
           "enchantments": {}
         },
@@ -7170,26 +7117,6 @@
         },
         {
           "card_id": "BURNING_PACT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TAUNT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "POMMEL_STRIKE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CINDER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TREMBLE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -7249,37 +7176,22 @@
           "enchantments": {}
         },
         {
-          "card_id": "HAVOC",
+          "card_id": "WRITHE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BREAKTHROUGH",
+          "card_id": "PRIMAL_FORCE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "HAVOC",
+          "card_id": "GREED",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "DOMINATE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "THUNDERCLAP",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BYRDONIS_EGG",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "IRON_WAVE",
+          "card_id": "BULLY",
           "upgraded": false,
           "enchantments": {}
         }
@@ -7339,17 +7251,32 @@
           "enchantments": {}
         },
         {
-          "card_id": "BODY_SLAM",
+          "card_id": "INJURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "COLOSSUS_CARD",
+          "card_id": "UNMOVABLE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "TWIN_STRIKE",
+          "card_id": "UPPERCUT",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HEADBUTT",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BLOOD_WALL",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "THUNDERCLAP",
           "upgraded": false,
           "enchantments": {}
         }
@@ -7391,9 +7318,7 @@
         {
           "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
-          "enchantments": {
-            "Slither": 1
-          }
+          "enchantments": {}
         },
         {
           "card_id": "DEFEND_IRONCLAD",
@@ -7411,12 +7336,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "INFERNO_CARD",
+          "card_id": "STRIKE_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "FEEL_NO_PAIN_CARD",
+          "card_id": "TORIC_TOUGHNESS",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SETUP_STRIKE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -7426,27 +7356,17 @@
           "enchantments": {}
         },
         {
-          "card_id": "MOLTEN_FIST",
+          "card_id": "DRUM_OF_BATTLE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "THUNDERCLAP",
+          "card_id": "BULLY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BRAND",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HAVOC",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOODLETTING",
+          "card_id": "STAMPEDE_CARD",
           "upgraded": false,
           "enchantments": {}
         }
@@ -7506,17 +7426,32 @@
           "enchantments": {}
         },
         {
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "FORGOTTEN_RITUAL",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TWIN_STRIKE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
           "card_id": "INFLAME",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "UPPERCUT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "JUGGLING_CARD",
+          "card_id": "SHRUG_IT_OFF",
           "upgraded": false,
           "enchantments": {}
         }
@@ -7576,22 +7511,27 @@
           "enchantments": {}
         },
         {
-          "card_id": "SETUP_STRIKE_CARD",
+          "card_id": "INJURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "STOMP",
+          "card_id": "ONE_TWO_PUNCH_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "CRIMSON_MANTLE",
+          "card_id": "HAVOC",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "BATTLE_TRANCE",
+          "card_id": "COLOSSUS_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "POMMEL_STRIKE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -7641,27 +7581,12 @@
           "enchantments": {}
         },
         {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
           "card_id": "BASH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "NEOWS_FURY",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SHRUG_IT_OFF",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SECOND_WIND",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "GUILTY",
           "upgraded": false,
           "enchantments": {}
         }
@@ -7687,7 +7612,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": true,
+          "upgraded": false,
           "enchantments": {}
         },
         {
@@ -7722,26 +7647,21 @@
         },
         {
           "card_id": "RUPTURE_CARD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "PILLAGE",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
-          "card_id": "SPLASH",
-          "upgraded": false,
+          "card_id": "SETUP_STRIKE_CARD",
+          "upgraded": true,
           "enchantments": {}
         },
         {
           "card_id": "SWORD_BOOMERANG",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "CLUMSY",
           "upgraded": false,
           "enchantments": {}
         }
@@ -7801,27 +7721,32 @@
           "enchantments": {}
         },
         {
-          "card_id": "PILLAGE",
+          "card_id": "INJURY",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "STONE_ARMOR",
+          "card_id": "DARK_EMBRACE_CARD",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "IRON_WAVE",
+          "card_id": "TREMBLE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "THUNDERCLAP",
+          "card_id": "TWIN_STRIKE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "THUNDERCLAP",
+          "card_id": "ANGER",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TREMBLE",
           "upgraded": false,
           "enchantments": {}
         }
@@ -7881,17 +7806,37 @@
           "enchantments": {}
         },
         {
+          "card_id": "INJURY",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "INFERNO_CARD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "PERFECTED_STRIKE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SWORD_BOOMERANG",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
           "card_id": "IRON_WAVE",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "JUGGERNAUT_CARD",
+          "card_id": "HEADBUTT",
           "upgraded": false,
           "enchantments": {}
         },
         {
-          "card_id": "INFERNAL_BLADE",
+          "card_id": "STONE_ARMOR",
           "upgraded": false,
           "enchantments": {}
         }
@@ -7949,51 +7894,6 @@
           "card_id": "BASH",
           "upgraded": false,
           "enchantments": {}
-        },
-        {
-          "card_id": "SPLASH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "ANGER",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HOWL_FROM_BEYOND",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "HAVOC",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BREAKTHROUGH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BLOOD_WALL",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BURNING_PACT",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "TREMBLE",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "BREAKTHROUGH",
-          "upgraded": false,
-          "enchantments": {}
         }
       ]
     },
@@ -8031,7 +7931,7 @@
           "enchantments": {}
         },
         {
-          "card_id": "EVIL_EYE",
+          "card_id": "DEFEND_IRONCLAD",
           "upgraded": false,
           "enchantments": {}
         },
@@ -8047,21 +7947,6 @@
         },
         {
           "card_id": "BASH",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "SETUP_STRIKE_CARD",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "MOLTEN_FIST",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "FORGOTTEN_RITUAL",
           "upgraded": false,
           "enchantments": {}
         }
@@ -8077,7 +7962,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -8087,7 +7972,7 @@
         },
         {
           "card_id": "STRIKE_IRONCLAD",
-          "upgraded": false,
+          "upgraded": true,
           "enchantments": {}
         },
         {
@@ -8121,17 +8006,52 @@
           "enchantments": {}
         },
         {
-          "card_id": "EVIL_EYE",
+          "card_id": "STRIKE_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "DEFEND_IRONCLAD",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "CINDER",
+          "upgraded": true,
+          "enchantments": {}
+        },
+        {
+          "card_id": "ARMAMENTS",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "BREAKTHROUGH",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "MOLTEN_FIST",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "SPITE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "TREMBLE",
+          "upgraded": false,
+          "enchantments": {}
+        },
+        {
+          "card_id": "HEADBUTT",
           "upgraded": false,
           "enchantments": {}
         },
         {
           "card_id": "BLOODLETTING",
-          "upgraded": false,
-          "enchantments": {}
-        },
-        {
-          "card_id": "STONE_ARMOR",
           "upgraded": false,
           "enchantments": {}
         }

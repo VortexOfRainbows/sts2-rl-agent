@@ -377,7 +377,6 @@ def train(args):
     if best_model_staging_path.is_file():
         best_model_dir.mkdir(exist_ok=True)
         best_model_staging_path.replace(best_model_path)
-        best_model_staging_dir.rmdir()
         print(f"Best model saved to: {best_model_path}")
     else:
         print("No best model checkpoint was saved during training.")
