@@ -103,6 +103,12 @@ python scripts/train_full_run.py \
 - **Entropy coefficient is higher:** 0.02 to encourage exploring different paths.
 - **Reward shaping is configurable:** `--floor-progression-reward` and `--act-completion-reward` set bonuses per floor and completed act (defaults: +0.02 and +0.1); the terminal component remains +1 for a win and -1 for a loss.
 
+Card rewards also use short-term cross-episode memory during training: each completed
+run contributes one floor count per distinct card in its final deck. Picking a card
+with prior history adds a bonus of up to +0.1, scaled by the card's average floors
+reached and normalized by 50. Training workers and checkpoint evaluation share this
+memory; it starts empty in each training process and is not saved with the model.
+
 ### Act Count
 
 The `--act-count` flag controls episode length:

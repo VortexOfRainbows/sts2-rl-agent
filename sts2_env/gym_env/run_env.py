@@ -42,7 +42,10 @@ Flat ``float32`` vector of size ``RUN_OBS_SIZE`` (237).
 
 Reward
 ------
-Sparse: **+1** for winning the run, **-1** for death or timeout.
+Sparse terminal component: **+1** for winning the run, **-1** for death or
+timeout. Optional shaping also rewards floors and acts completed; card picks
+can receive a bounded bonus based on the average floor count from prior runs
+whose final decks contained that card.
 
 Compatibility
 -------------
@@ -52,6 +55,7 @@ Implements ``action_masks()`` for *sb3-contrib* ``MaskablePPO``.
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -227,6 +231,8 @@ REWARD_WIN = 1.0
 REWARD_DEATH = -1.0
 FLOOR_PROGRESSION_REWARD = 0.02
 ACT_COMPLETION_REWARD = 0.1
+CARD_MEMORY_FLOOR_NORMALIZER = 50.0
+CARD_MEMORY_PICK_REWARD = 0.1
 
 logger = logging.getLogger(__name__)
 
@@ -256,6 +262,8 @@ class STS2RunEnv(gymnasium.Env):
         Reward added for each newly reached floor when shaping is enabled.
     act_completion_reward : float
         Reward added for each completed act when shaping is enabled.
+    card_memory : mapping[str, float] or None
+        Average prior floor count per card ID, used to shape card-reward picks.
 
     Notes
     -----
@@ -287,6 +295,7 @@ class STS2RunEnv(gymnasium.Env):
         act_completion_reward: float = ACT_COMPLETION_REWARD,
         run_state: RunState = None,
         start_with_neow: bool = True,
+        card_memory: Mapping[str, float] | None = None,
     ):
         super().__init__()
 
@@ -309,6 +318,7 @@ class STS2RunEnv(gymnasium.Env):
         self.act_completion_reward = act_completion_reward
         self.run_state = run_state
         self.start_with_neow = start_with_neow
+        self.card_memory = dict(card_memory or {})
 
         # Mutable state -- set during reset()
         self._mgr: RunManager | None = None
@@ -316,6 +326,9 @@ class STS2RunEnv(gymnasium.Env):
         #: Set when the episode ends (terminated or truncated). While set,
         #: step() raises ClosedEnvironmentError and the run manager is frozen.
         self._episode_ended: bool = False
+
+    def set_card_memory(self, card_memory: Mapping[str, float]) -> None:
+        self.card_memory = dict(card_memory)
 
     # ------------------------------------------------------------------
     # Gymnasium API
@@ -368,7 +381,7 @@ class STS2RunEnv(gymnasium.Env):
             elif phase == RunManager.PHASE_MAP_CHOICE:
                 self._step_map_choice(action)
             elif phase == RunManager.PHASE_CARD_REWARD:
-                self._step_card_reward(action)
+                reward += self._step_card_reward(action)
             elif phase == RunManager.PHASE_BOSS_RELIC:
                 self._step_boss_relic(action)
             elif phase == RunManager.PHASE_SHOP:
@@ -605,7 +618,32 @@ class STS2RunEnv(gymnasium.Env):
         local = max(0, min(action - layout.map_start, len(actions) - 1))
         mgr.take_action(actions[local])
 
-    def _step_card_reward(self, action: int) -> None:
+    def _card_memory_pick_bonus(
+        self, actions: list[dict], card_index: int
+    ) -> float:
+        selected = next(
+            (
+                item for item in actions
+                if item.get("action") == "pick_card"
+                and item.get("index") == card_index
+            ),
+            None,
+        )
+        if selected is None:
+            return 0.0
+        card_id = selected.get("card_id")
+        if not isinstance(card_id, str):
+            return 0.0
+        average_floors = self.card_memory.get(card_id)
+        if average_floors is None:
+            return 0.0
+        floor_score = min(
+            max(average_floors / CARD_MEMORY_FLOOR_NORMALIZER, 0.0),
+            1.0,
+        )
+        return CARD_MEMORY_PICK_REWARD * floor_score
+
+    def _step_card_reward(self, action: int) -> float:
         layout = _LAYOUT
         mgr = self._mgr
         assert mgr is not None
@@ -616,30 +654,35 @@ class STS2RunEnv(gymnasium.Env):
                 mgr.take_action({"action": "pick_potion"})
             else:
                 mgr.take_action({"action": "skip_potion"})
-            return
+            return 0.0
         if any(a.get("action") == "pick_relic_reward" for a in actions):
             local = action - layout.card_reward_start
             if local == 0:
                 mgr.take_action({"action": "pick_relic_reward"})
             else:
                 mgr.take_action({"action": "skip_relic"})
-            return
+            return 0.0
 
         if action == layout.card_reward_reroll and any(a.get("action") == "reroll_card_reward" for a in actions):
             mgr.take_action({"action": "reroll_card_reward"})
-            return
+            return 0.0
 
         if layout.card_reward_extra_start <= action < layout.card_reward_extra_start + layout.card_reward_extra_size:
-            mgr.take_action({"action": "pick_card", "index": 3 + (action - layout.card_reward_extra_start)})
-            return
+            card_index = 3 + (action - layout.card_reward_extra_start)
+            bonus = self._card_memory_pick_bonus(actions, card_index)
+            mgr.take_action({"action": "pick_card", "index": card_index})
+            return bonus
 
         local = action - layout.card_reward_start
 
         if local == 3 or local < 0 or local > 3:
             # Skip
             mgr.take_action({"action": "skip"})
+            return 0.0
         else:
+            bonus = self._card_memory_pick_bonus(actions, local)
             mgr.take_action({"action": "pick_card", "index": local})
+            return bonus
 
     def _step_boss_relic(self, action: int) -> None:
         layout = _LAYOUT

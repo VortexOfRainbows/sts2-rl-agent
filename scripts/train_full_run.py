@@ -136,7 +136,55 @@ def _make_floor_eval_callback(
             self._current_evaluation_floors: list[int] = []
             self.evaluations_acts: list[list[int]] = []
             self._current_evaluation_acts: list[int] = []
+            self._card_floor_totals: dict[str, tuple[int, int]] = {}
+            self.card_memory: dict[str, float] = {}
             super().__init__(*args, **kwargs)
+
+        def _update_card_memory(self) -> None:
+            local_values = getattr(self, "locals", {})
+            infos = local_values.get("infos")
+            dones = local_values.get("dones")
+            if infos is None or dones is None:
+                return
+
+            updated = False
+            for done, info in zip(dones, infos):
+                if not done:
+                    continue
+                if "final_deck" not in info or "floor" not in info:
+                    raise RuntimeError(
+                        "A completed training episode was missing its final "
+                        "deck or floor count."
+                    )
+
+                floor = int(info["floor"])
+                card_ids = {card["card_id"] for card in info["final_deck"]}
+                for card_id in card_ids:
+                    if not isinstance(card_id, str):
+                        raise TypeError("Final deck card IDs must be strings.")
+                    count, total_floors = self._card_floor_totals.get(
+                        card_id, (0, 0)
+                    )
+                    self._card_floor_totals[card_id] = (
+                        count + 1,
+                        total_floors + floor,
+                    )
+                updated = True
+
+            if not updated:
+                return
+
+            self.card_memory = {
+                card_id: total_floors / count
+                for card_id, (count, total_floors)
+                in self._card_floor_totals.items()
+            }
+            for vector_env in (
+                getattr(self, "training_env", None),
+                getattr(self, "eval_env", None),
+            ):
+                if vector_env is not None:
+                    vector_env.env_method("set_card_memory", self.card_memory)
 
         def _log_success_callback(
             self, locals_: dict[str, Any], globals_: dict[str, Any]
@@ -155,6 +203,7 @@ def _make_floor_eval_callback(
                 self._current_evaluation_floors = []
                 self._current_evaluation_acts = []
 
+            self._update_card_memory()
             continue_training = super()._on_step()
             if is_evaluation_step and self.log_path is not None:
                 if len(self._current_evaluation_floors) != self.n_eval_episodes:
@@ -343,6 +392,7 @@ def train(args):
         floor_progression_reward=floor_reward,
         act_completion_reward=act_reward,
         output_path=output_dir / "final_evaluation.json",
+        card_memory=eval_callback.card_memory,
     )
 
     train_env.close()
@@ -357,6 +407,7 @@ def evaluate(
     floor_progression_reward: float | None = None,
     act_completion_reward: float | None = None,
     output_path: Path | None = None,
+    card_memory: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """Evaluate a trained model on the full-run environment."""
     if n_episodes < 1:
@@ -380,6 +431,7 @@ def evaluate(
             floor_progression_reward=floor_reward,
             act_completion_reward=act_reward,
             max_steps=MAX_EPISODE_STEPS,
+            card_memory=card_memory,
         ),
         mask_fn,
     )

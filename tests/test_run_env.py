@@ -456,6 +456,34 @@ class TestActionMasksPerPhase:
         assert mask[_CARD_RWD_EXTRA_START + 0] == 1
         assert mask[_CARD_RWD_EXTRA_START + 1] == 1
 
+    def test_card_pick_receives_bonus_from_previous_run_memory(self, env):
+        from sts2_env.run.reward_objects import CardReward
+
+        env.reset(seed=42)
+        mgr = RunManager(seed=403, character_id="Ironclad")
+        mgr._phase = RunManager.PHASE_CARD_REWARD
+        reward = CardReward(
+            mgr.run_state.player.player_id,
+            forced_rarities=(CardRarity.COMMON, CardRarity.COMMON, CardRarity.COMMON),
+        )
+        mgr._current_reward = reward
+        reward.populate(mgr.run_state, None)
+        mgr._prime_next_card_reward()
+        env._mgr = mgr
+
+        selected = next(
+            action for action in mgr.get_available_actions()
+            if action.get("action") == "pick_card"
+        )
+        env.set_card_memory({selected["card_id"]: 25.0})
+        _, bonus, terminated, truncated, _ = env.step(
+            _CARD_RWD_START + selected["index"]
+        )
+
+        assert not terminated
+        assert not truncated
+        assert bonus == pytest.approx(0.05)
+
     def test_multiplayer_combat_mask_exposes_player_select_actions(self, env):
         env.reset(seed=42)
         mgr = RunManager(seed=4, character_id="Ironclad")

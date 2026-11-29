@@ -92,13 +92,57 @@ def test_floor_eval_callback_saves_floors_for_each_checkpoint(tmp_path):
         assert float(evaluations["act_completion_reward"]) == 0.1
 
 
+def test_floor_eval_callback_remembers_cards_by_average_floors():
+    class MemoryEnv:
+        def __init__(self):
+            self.memories = []
+
+        def env_method(self, method_name, memory):
+            assert method_name == "set_card_memory"
+            self.memories.append(memory)
+
+    callback = _make_floor_eval_callback(
+        FakeEvalCallback,
+        eval_env=None,
+        log_path=None,
+        eval_freq=100,
+        n_eval_episodes=1,
+    )
+    callback.training_env = MemoryEnv()
+    callback.eval_env = MemoryEnv()
+    callback.n_calls = 1
+    callback.locals = {
+        "dones": np.array([True, True]),
+        "infos": [
+            {
+                "floor": 10,
+                "final_deck": [{"card_id": "CARD_A"}, {"card_id": "CARD_A"}],
+            },
+            {
+                "floor": 20,
+                "final_deck": [{"card_id": "CARD_A"}, {"card_id": "CARD_B"}],
+            },
+        ],
+    }
+
+    assert callback._on_step()
+
+    assert callback.card_memory == {"CARD_A": 15.0, "CARD_B": 20.0}
+    assert callback.training_env.memories == [callback.card_memory]
+    assert callback.eval_env.memories == [callback.card_memory]
+
+
 def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
+    captured_card_memories = []
+
     class FakeRunEnv:
         def __init__(self, **kwargs):
             assert kwargs["reward_shaping"] is True
             assert kwargs["floor_progression_reward"] == 0.03
             assert kwargs["act_completion_reward"] == 0.5
             assert kwargs["max_steps"] == MAX_EPISODE_STEPS
+            self.card_memory = kwargs["card_memory"]
+            captured_card_memories.append(self.card_memory)
             self.episode = -1
             self.act_indices = [1, 2]
             self.rewards = [0.1, 1.1]
@@ -161,6 +205,7 @@ def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "sts2_env.gym_env.run_env", run_env)
 
     output_path = tmp_path / "final_evaluation.json"
+    card_memory = {"CARD_A": 15.0}
     metrics = evaluate(
         FakeModel(),
         act_count=3,
@@ -168,8 +213,10 @@ def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
         floor_progression_reward=0.03,
         act_completion_reward=0.5,
         output_path=output_path,
+        card_memory=card_memory,
     )
 
+    assert captured_card_memories == [card_memory]
     assert metrics["win_rate"] == 0.5
     assert metrics["reward_shaping"] is True
     assert metrics["floor_progression_reward"] == 0.03
