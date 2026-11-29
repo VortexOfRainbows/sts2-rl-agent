@@ -122,7 +122,16 @@ def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
                 self.rewards[self.episode],
                 True,
                 False,
-                {"is_success": self.successes[self.episode]},
+                {
+                    "is_success": self.successes[self.episode],
+                    "final_deck": [
+                        {
+                            "card_id": f"CARD_{self.episode}",
+                            "upgraded": False,
+                            "enchantments": {},
+                        }
+                    ],
+                },
             )
 
     class FakeModel:
@@ -168,4 +177,19 @@ def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
     assert np.isclose(metrics["mean_reward"], 0.6)
     assert metrics["act_2_reach_rate"] == 1.0
     assert metrics["act_3_reach_rate"] == 0.5
-    assert json.loads(output_path.read_text(encoding="utf-8")) == metrics
+    saved_metrics = json.loads(output_path.read_text(encoding="utf-8"))
+    assert saved_metrics == metrics
+    assert saved_metrics["episode_decks"] == [
+        {
+            "episode": 1,
+            "cards": [
+                {"card_id": "CARD_0", "upgraded": False, "enchantments": {}}
+            ],
+        },
+        {
+            "episode": 2,
+            "cards": [
+                {"card_id": "CARD_1", "upgraded": False, "enchantments": {}}
+            ],
+        },
+    ]

@@ -821,6 +821,15 @@ class STS2RunEnv(gymnasium.Env):
                 "relics": len(rs.relics),
                 "step": self._step_count,
             })
+            if self._mgr.is_over:
+                info["final_deck"] = [
+                    {
+                        "card_id": card.card_id.name,
+                        "upgraded": card.upgraded,
+                        "enchantments": dict(card.enchantments),
+                    }
+                    for card in rs.player.deck
+                ]
         return info
 
     # ------------------------------------------------------------------
