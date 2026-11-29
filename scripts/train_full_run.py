@@ -260,24 +260,36 @@ def train(args):
         )
     ])
 
-    # Create model
-    model = MaskablePPO(
-        "MlpPolicy",
-        train_env,
-        learning_rate=args.lr,
-        n_steps=args.n_steps,
-        batch_size=args.batch_size,
-        n_epochs=args.n_epochs,
-        gamma=args.gamma,
-        gae_lambda=0.95,
-        clip_range=0.2,
-        ent_coef=args.ent_coef,
-        verbose=1,
-        tensorboard_log=str(output_dir / "tb_logs"),
-        policy_kwargs=dict(
-            net_arch=dict(pi=[256, 256], vf=[256, 256]),
-        ),
-    )
+    # Create or resume model
+    if args.resume_from:
+        resume_path = Path(args.resume_from)
+        if not resume_path.is_file():
+            print(f"Resume checkpoint not found: {resume_path}")
+            sys.exit(1)
+        print(f"  resuming from:  {resume_path}")
+        model = MaskablePPO.load(
+            str(resume_path),
+            env=train_env,
+            tensorboard_log=str(output_dir / "tb_logs"),
+        )
+    else:
+        model = MaskablePPO(
+            "MlpPolicy",
+            train_env,
+            learning_rate=args.lr,
+            n_steps=args.n_steps,
+            batch_size=args.batch_size,
+            n_epochs=args.n_epochs,
+            gamma=args.gamma,
+            gae_lambda=0.95,
+            clip_range=0.2,
+            ent_coef=args.ent_coef,
+            verbose=1,
+            tensorboard_log=str(output_dir / "tb_logs"),
+            policy_kwargs=dict(
+                net_arch=dict(pi=[256, 256], vf=[256, 256]),
+            ),
+        )
 
     # Eval callback
     eval_callback = _make_floor_eval_callback(
@@ -300,6 +312,7 @@ def train(args):
         total_timesteps=args.total_timesteps,
         callback=eval_callback,
         progress_bar=not args.no_progress_bar,
+        reset_num_timesteps=not bool(args.resume_from),
     )
     elapsed = time.perf_counter() - start
 
@@ -582,6 +595,10 @@ def main():
     parser.add_argument(
         "--baseline-only", action="store_true",
         help="Only run random baseline evaluation (no training)",
+    )
+    parser.add_argument(
+        "--resume-from", type=str, default=None,
+        help="Resume training from a saved MaskablePPO .zip checkpoint",
     )
     args = parser.parse_args()
 

@@ -1,0 +1,13 @@
+{
+  "episodes": 100,
+  "reward_shaping": true,
+  "floor_progression_reward": 0.1,
+  "act_completion_reward": 1.0,
+  "win_rate": 0.0,
+  "act_2_reach_rate": null,
+  "act_3_reach_rate": null,
+  "mean_reward": -0.148,
+  "mean_episode_length": 1063.67,
+  "mean_floors": 8.52,
+  "max_floors": 16
+}
