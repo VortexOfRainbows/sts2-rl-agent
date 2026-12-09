@@ -70,7 +70,12 @@ from sts2_env.run.reward_objects import (
     CARD_REWARD_ALTERNATIVE_LIMIT_MESSAGE,
     MAX_CARD_REWARD_ALTERNATIVES,
 )
-from sts2_env.run.rest_site import MendOption, RestSiteOption, generate_rest_site_options
+from sts2_env.run.rest_site import (
+    HealOption,
+    MendOption,
+    RestSiteOption,
+    generate_rest_site_options,
+)
 from sts2_env.run.rewards import generate_combat_reward_cards
 from sts2_env.run.rooms import CombatRoom, Room, RoomVisitContext, create_room
 from sts2_env.run.run_state import RunState
@@ -1676,6 +1681,9 @@ class RunManager:
         if chosen is not None:
             result_str = chosen.execute(player, **action)
             description = result_str
+        action_result: dict = {"description": description}
+        if isinstance(chosen, (HealOption, MendOption)):
+            action_result["hp_healed"] = int(chosen.hp_healed)
 
         disable_remaining = True
         if chosen is not None:
@@ -1694,17 +1702,20 @@ class RunManager:
                 setattr(self, "_phase", self.PHASE_REST_SITE) if self._return_phase_after_rewards == self.PHASE_REST_SITE and self.phase != self.PHASE_CARD_REWARD else None,
                 self._enter_map_choice() if self._return_phase_after_rewards != self.PHASE_REST_SITE and self.phase != self.PHASE_CARD_REWARD else None,
             )
-            return {"phase": self.phase, "description": description}
+            action_result["phase"] = self.phase
+            return action_result
 
         self._consume_run_pending_rewards()
         if self._phase == self.PHASE_CARD_REWARD:
-            return {"phase": self.phase, "description": description}
+            action_result["phase"] = self.phase
+            return action_result
         if self._return_phase_after_rewards == self.PHASE_REST_SITE:
             self._phase = self.PHASE_REST_SITE
             self._return_phase_after_rewards = None
         else:
             self._enter_map_choice()
-        return {"phase": self.phase, "description": description}
+        action_result["phase"] = self.phase
+        return action_result
 
     def _do_out_of_combat_potion(self, action: dict) -> dict:
         player = self._run_state.player

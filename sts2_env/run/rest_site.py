@@ -73,10 +73,11 @@ class HealOption(RestSiteOption):
 
     def __init__(self) -> None:
         super().__init__(option_id=self.OPTION_ID, label="Rest", description="Heal 30% of max HP")
+        self.hp_healed = 0
 
     def execute(self, player: PlayerState, **kwargs: Any) -> str:
-        healed = execute_rest_site_heal(player)
-        return f"Healed {healed} HP"
+        self.hp_healed = execute_rest_site_heal(player)
+        return f"Healed {self.hp_healed} HP"
 
 
 class SmithOption(RestSiteOption):
@@ -241,8 +242,10 @@ class MendOption(RestSiteOption):
             label="Mend",
             description="Heal another player for 30% of their max HP",
         )
+        self.hp_healed = 0
 
     def execute(self, player: PlayerState, **kwargs: Any) -> str:
+        self.hp_healed = 0
         run_state = getattr(player, "run_state", None)
         if run_state is None:
             return "No ally mended"
@@ -263,6 +266,7 @@ class MendOption(RestSiteOption):
             return "No ally mended"
 
         healed = target.heal(rest_site_heal_amount(target))
+        self.hp_healed = healed
         _after_rest_site_heal(target, healed)
         return f"Mended {healed} HP"
 

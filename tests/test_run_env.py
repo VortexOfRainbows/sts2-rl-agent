@@ -5,8 +5,11 @@ correctness per phase, multi-episode stress testing, and
 observation invariants.
 """
 
-import pytest
+import json
+from types import SimpleNamespace
+
 import numpy as np
+import pytest
 
 import gymnasium
 
@@ -14,7 +17,7 @@ from sts2_env.cards.factory import create_card
 from sts2_env.cards.ironclad import create_ironclad_starter_deck
 from sts2_env.cards.ironclad_basic import make_strike_ironclad
 from sts2_env.core.combat import CombatState
-from sts2_env.core.enums import CardId, CardRarity
+from sts2_env.core.enums import CardId, CardRarity, RelicRarity
 from sts2_env.core.rng import Rng
 from sts2_env.gym_env.run_env import (
     STS2RunEnv,
@@ -22,6 +25,7 @@ from sts2_env.gym_env.run_env import (
     RUN_OBS_SIZE,
     TOTAL_ACTIONS,
     NUM_PHASES,
+    _CARD_UPGRADE_MEMORY_FEATURES,
     _COMBAT_START,
     _COMBAT_SIZE,
     _MAP_START,
@@ -46,6 +50,7 @@ from sts2_env.gym_env.run_env import (
 from sts2_env.cards.regent import make_gather_light
 from sts2_env.monsters.act1_weak import create_shrinker_beetle
 from sts2_env.run.run_manager import RunManager
+from sts2_env.run.reward_objects import RelicReward
 from sts2_env.run.run_state import PlayerState
 from sts2_env.run.shop import ShopInventory
 
@@ -419,7 +424,18 @@ class TestActionMasksPerPhase:
         mgr._enter_card_reward(context="regular")
         env._mgr = mgr
 
+        actions_before = mgr.get_available_actions()
         before = [card.card_id.name for card in mgr._offered_cards]
+        offered_cards = [
+            {
+                "card_id": action["card_id"],
+                "rarity": action["rarity"],
+                "upgraded": action["upgraded"],
+                "enchantments": action["enchantments"],
+            }
+            for action in actions_before
+            if action.get("action") == "pick_card"
+        ]
         mask = env.action_masks()
 
         assert mask[_CARD_RWD_REROLL] == 1
@@ -427,6 +443,16 @@ class TestActionMasksPerPhase:
         env._step_card_reward(_CARD_RWD_REROLL)
         after = [card.card_id.name for card in mgr._offered_cards]
         assert before != after
+        assert env._card_reward_decisions == [
+            {
+                "floor": mgr.run_state.total_floor,
+                "offered_cards": offered_cards,
+                "decision": "reroll",
+                "selected_card_id": None,
+                "selected_card_index": None,
+                "bonus_reward": 0.0,
+            }
+        ]
 
     def test_card_reward_mask_exposes_extra_slots_for_five_card_rewards(self, env):
         from sts2_env.run.reward_objects import CardReward
@@ -471,18 +497,345 @@ class TestActionMasksPerPhase:
         mgr._prime_next_card_reward()
         env._mgr = mgr
 
+        actions = mgr.get_available_actions()
         selected = next(
-            action for action in mgr.get_available_actions()
+            action for action in actions
             if action.get("action") == "pick_card"
         )
+        offered_cards = [
+            {
+                "card_id": action["card_id"],
+                "rarity": action["rarity"],
+                "upgraded": action["upgraded"],
+                "enchantments": action["enchantments"],
+            }
+            for action in actions
+            if action.get("action") == "pick_card"
+        ]
+        floor = mgr.run_state.total_floor
         env.set_card_memory({selected["card_id"]: 25.0})
-        _, bonus, terminated, truncated, _ = env.step(
-            _CARD_RWD_START + selected["index"]
+        _, bonus, terminated, truncated, info = env.step(
+            np.int64(_CARD_RWD_START + selected["index"])
         )
 
         assert not terminated
         assert not truncated
         assert bonus == pytest.approx(0.05)
+        assert "card_reward_picks" not in info
+
+        mgr.run_state.lose_run()
+        final_info = env._build_info()
+        assert final_info["card_reward_picks"] == [
+            {"card_id": selected["card_id"], "bonus_reward": 0.05}
+        ]
+        assert final_info["card_reward_decisions"] == [
+            {
+                "floor": floor,
+                "offered_cards": offered_cards,
+                "decision": "pick",
+                "selected_card_id": selected["card_id"],
+                "selected_card_index": selected["index"],
+                "bonus_reward": 0.05,
+            }
+        ]
+        json.dumps(final_info["card_reward_decisions"])
+
+    def test_card_reward_skip_records_all_offered_cards(self, env):
+        from sts2_env.run.reward_objects import CardReward
+
+        env.reset(seed=42)
+        mgr = RunManager(seed=406, character_id="Ironclad")
+        mgr._phase = RunManager.PHASE_CARD_REWARD
+        reward = CardReward(
+            mgr.run_state.player.player_id,
+            forced_rarities=(
+                CardRarity.COMMON,
+                CardRarity.COMMON,
+                CardRarity.COMMON,
+            ),
+        )
+        mgr._current_reward = reward
+        reward.populate(mgr.run_state, None)
+        mgr._prime_next_card_reward()
+        env._mgr = mgr
+        actions = mgr.get_available_actions()
+        offered_cards = [
+            {
+                "card_id": action["card_id"],
+                "rarity": action["rarity"],
+                "upgraded": action["upgraded"],
+                "enchantments": action["enchantments"],
+            }
+            for action in actions
+            if action.get("action") == "pick_card"
+        ]
+        floor = mgr.run_state.total_floor
+
+        _, reward, terminated, truncated, _ = env.step(
+            _CARD_RWD_START + 3
+        )
+
+        assert reward == 0.0
+        assert not terminated
+        assert not truncated
+        assert env._card_reward_picks == []
+        assert env._card_reward_decisions == [
+            {
+                "floor": floor,
+                "offered_cards": offered_cards,
+                "decision": "skip",
+                "selected_card_id": None,
+                "selected_card_index": None,
+                "bonus_reward": 0.0,
+            }
+        ]
+
+        mgr.run_state.lose_run()
+        assert env._build_info()["card_reward_decisions"] == (
+            env._card_reward_decisions
+        )
+
+    def test_new_relic_receives_bonus_from_previous_run_memory(self, env):
+        env.reset(seed=42)
+        mgr = RunManager(seed=404, character_id="Ironclad")
+        mgr._phase = RunManager.PHASE_BOSS_RELIC
+        mgr._boss_relics = ["VAJRA"]
+        env._mgr = mgr
+        env.set_relic_memory({"VAJRA": 25.0})
+
+        _, reward, terminated, truncated, _ = env.step(_BOSS_RELIC_START)
+
+        assert reward == pytest.approx(0.05)
+        assert not terminated
+        assert not truncated
+        assert "VAJRA" in mgr.run_state.player.relics
+
+        mgr.run_state.lose_run()
+        final_info = env._build_info()
+        assert final_info["relic_reward_picks"] == [
+            {"relic_id": "VAJRA", "bonus_reward": 0.05}
+        ]
+
+    def test_event_option_receives_bonus_from_previous_run_memory(self, env):
+        env.reset(seed=42)
+        mgr = RunManager(
+            seed=405, character_id="Ironclad", start_with_neow=True
+        )
+        option = mgr.get_available_actions()[0]
+        event_id = mgr._event_model.event_id
+        env._mgr = mgr
+        env.set_event_memory({(event_id, option["option_id"]): 25.0})
+        obs = env._encode_obs()
+
+        assert obs.shape == (RUN_OBS_SIZE,)
+        memory_end = RUN_OBS_SIZE - _CARD_UPGRADE_MEMORY_FEATURES
+        np.testing.assert_allclose(
+            obs[
+                memory_end - (_EVENT_SIZE + _REST_SIZE):
+                memory_end - _REST_SIZE
+            ],
+            [0.5, 0.0, 0.0, 0.0],
+        )
+
+        _, reward, terminated, truncated, _ = env.step(_EVENT_START)
+
+        assert reward == pytest.approx(0.05)
+        assert not terminated
+        assert not truncated
+        assert env._event_option_picks == [
+            {
+                "event_id": event_id,
+                "option_id": option["option_id"],
+                "label": option["label"],
+                "bonus_reward": 0.05,
+            }
+        ]
+
+        mgr.run_state.lose_run()
+        final_info = env._build_info()
+        assert final_info["event_option_picks"] == env._event_option_picks
+
+    def test_rest_site_choice_receives_memory_bonus_and_exposes_score(self, env):
+        env.reset(seed=42)
+        mgr = RunManager(seed=407, character_id="Ironclad")
+        mgr.run_state.player.current_hp = mgr.run_state.player.max_hp - 5
+        mgr._enter_rest_site()
+        env._mgr = mgr
+        env.set_rest_site_memory({"HEAL": 25.0})
+
+        obs = env._encode_obs()
+        memory_end = RUN_OBS_SIZE - _CARD_UPGRADE_MEMORY_FEATURES
+        np.testing.assert_allclose(
+            obs[memory_end - _REST_SIZE:memory_end],
+            [0.5, 0.0, 0.0, 0.0, 0.0],
+        )
+
+        _, reward, terminated, truncated, info = env.step(_REST_START)
+
+        assert reward == pytest.approx(0.05)
+        assert not terminated
+        assert not truncated
+        assert info["reward_components"]["rest_site_memory"] == pytest.approx(
+            0.05
+        )
+        assert info["reward_components"]["rest_site_hp_preference"] == 0.0
+        assert env._rest_site_decisions[0]["option_id"] == "HEAL"
+        assert env._rest_site_decisions[0]["bonus_reward"] == pytest.approx(
+            0.05
+        )
+        assert env._rest_site_decisions[0]["hp_healed"] == 5
+        assert env._rest_site_decisions[0]["offered_options"][0]["option_id"] == (
+            "HEAL"
+        )
+
+        mgr.run_state.lose_run()
+        assert env._build_info()["rest_site_decisions"] == (
+            env._rest_site_decisions
+        )
+
+    @pytest.mark.parametrize(
+        ("hp_ratio", "action_offset", "preferred_option"),
+        [
+            (0.75, 1, "SMITH"),
+            (0.5, 0, "HEAL"),
+        ],
+    )
+    def test_rest_site_hp_threshold_softly_rewards_preferred_option(
+        self, env, hp_ratio, action_offset, preferred_option
+    ):
+        env.reset(seed=42)
+        mgr = RunManager(seed=409, character_id="Ironclad")
+        player = mgr.run_state.player
+        player.current_hp = int(player.max_hp * hp_ratio)
+        mgr._enter_rest_site()
+        env._mgr = mgr
+
+        mask = env.action_masks()
+        assert mask[_REST_START] == 1
+        assert mask[_REST_START + 1] == 1
+
+        _, reward, terminated, truncated, info = env.step(
+            _REST_START + action_offset
+        )
+
+        assert reward == pytest.approx(0.1)
+        assert not terminated
+        assert not truncated
+        assert info["reward_components"]["rest_site_hp_preference"] == (
+            pytest.approx(0.1)
+        )
+        record = env._rest_site_decisions[0]
+        assert record["option_id"] == preferred_option
+        assert record["hp_before"] == player.max_hp * hp_ratio
+        assert record["max_hp_before"] == player.max_hp
+        assert record["hp_threshold_preferred_option"] == preferred_option
+        assert record["hp_preference_bonus"] == pytest.approx(0.1)
+
+        mgr.run_state.lose_run()
+
+    def test_hp_preference_includes_hatch_and_shovel_dig_options(self, env):
+        env.reset(seed=42)
+        mgr = RunManager(seed=410, character_id="Ironclad")
+        player = mgr.run_state.player
+        player.deck.append(create_card(CardId.BYRDONIS_EGG))
+        assert player.obtain_relic("SHOVEL")
+        mgr._enter_rest_site()
+        env._mgr = mgr
+
+        actions = mgr.get_available_actions()
+        option_indices = {
+            action["option_id"]: index
+            for index, action in enumerate(actions)
+            if action.get("action") == "rest_option"
+        }
+        assert "HATCH" in option_indices
+        assert "DIG" in option_indices
+
+        player.current_hp = int(player.max_hp * 0.75)
+        for option_id in ("HATCH", "DIG"):
+            record = env._rest_site_pick_record(
+                actions, option_indices[option_id]
+            )
+            assert record is not None
+            assert option_id in record["hp_threshold_preferred_options"]
+            assert record["hp_preference_bonus"] == pytest.approx(0.1)
+            assert "HEAL" not in record["hp_threshold_preferred_options"]
+
+        player.current_hp = int(player.max_hp * 0.5)
+        for option_id in ("HATCH", "DIG"):
+            record = env._rest_site_pick_record(
+                actions, option_indices[option_id]
+            )
+            assert record is not None
+            assert record["hp_threshold_preferred_options"] == ["HEAL"]
+            assert record["hp_preference_bonus"] == 0.0
+
+        mgr.run_state.lose_run()
+
+    def test_smith_rest_site_records_upgraded_card(self, env):
+        env.reset(seed=42)
+        mgr = RunManager(seed=408, character_id="Ironclad")
+        mgr._enter_rest_site()
+        env._mgr = mgr
+        env.set_rest_site_memory({"SMITH": 25.0})
+
+        _, reward, terminated, truncated, rest_info = env.step(
+            _REST_START + 1
+        )
+
+        assert reward == pytest.approx(0.15)
+        assert not terminated
+        assert not truncated
+        assert rest_info["reward_components"]["rest_site_memory"] == (
+            pytest.approx(0.05)
+        )
+        assert rest_info["reward_components"]["rest_site_hp_preference"] == (
+            pytest.approx(0.1)
+        )
+        assert mgr.run_state.pending_choice is not None
+        choice_action = next(
+            action for action in mgr.get_available_actions()
+            if action.get("action") == "choose"
+        )
+        card_id = choice_action["card_id"]
+        selected_card = mgr.run_state.pending_choice.options[
+            choice_action["index"]
+        ].card
+        expected_upgrade = {
+            "card_id": card_id,
+            "instance_id": int(selected_card.instance_id),
+            "upgraded": True,
+            "enchantments": dict(selected_card.enchantments),
+        }
+        env.set_card_upgrade_memory({card_id: 25.0})
+        obs = env._encode_obs()
+        memory_start = RUN_OBS_SIZE - _CARD_UPGRADE_MEMORY_FEATURES
+        assert obs[memory_start + choice_action["index"]] == pytest.approx(0.5)
+
+        _, upgrade_reward, _, _, upgrade_info = env.step(
+            _COMBAT_START + 1 + choice_action["index"]
+        )
+        if mgr.run_state.pending_choice is not None:
+            _, confirm_reward, _, _, upgrade_info = env.step(_COMBAT_START)
+            upgrade_reward += confirm_reward
+
+        smith_pick = env._rest_site_decisions[0]
+        assert smith_pick["option_id"] == "SMITH"
+        assert card_id in smith_pick["upgraded_card_ids"]
+        assert smith_pick["upgraded_cards"] == [expected_upgrade]
+        assert upgrade_reward == pytest.approx(0.05)
+        assert upgrade_info["reward_components"]["card_upgrade_memory"] == (
+            pytest.approx(0.05)
+        )
+
+        mgr.run_state.lose_run()
+        assert env._build_info()["card_upgrade_picks"] == [
+            {
+                "floor": int(mgr.run_state.total_floor),
+                "card_id": card_id,
+                "bonus_reward": pytest.approx(0.05),
+            }
+        ]
 
     def test_multiplayer_combat_mask_exposes_player_select_actions(self, env):
         env.reset(seed=42)
@@ -765,6 +1118,86 @@ class TestRewardStructure:
 
 
 class TestRewardShaping:
+    def test_combat_potential_rewards_enemy_progress_and_player_health(
+        self, env, monkeypatch
+    ):
+        env.reset(seed=42)
+        player = SimpleNamespace(current_hp=50, max_hp=100)
+        enemy_a = SimpleNamespace(current_hp=10, max_hp=20)
+        enemy_b = SimpleNamespace(current_hp=20, max_hp=20)
+        combat = SimpleNamespace(
+            is_over=False,
+            enemies=[enemy_a, enemy_b],
+            combat_player_states=[
+                SimpleNamespace(creature=player),
+            ],
+        )
+        monkeypatch.setattr(env._mgr, "get_combat_state", lambda: combat)
+
+        assert env._combat_potential() == pytest.approx(0.075)
+
+    def test_combat_potential_uses_gamma_discount_and_logs_components(
+        self, monkeypatch
+    ):
+        shaped_env = STS2RunEnv(
+            reward_shaping=True,
+            gamma=0.9,
+            start_with_neow=False,
+        )
+        try:
+            _, info = shaped_env.reset(seed=42)
+            potentials = iter([0.2, 0.3])
+            monkeypatch.setattr(
+                shaped_env, "_combat_potential", lambda: next(potentials)
+            )
+            monkeypatch.setattr(shaped_env, "_step_map_choice", lambda _action: None)
+            action = int(np.flatnonzero(info["action_mask"])[0])
+
+            _, reward, terminated, truncated, info = shaped_env.step(action)
+
+            assert not terminated
+            assert not truncated
+            assert reward == pytest.approx(0.9 * 0.3 - 0.2)
+            assert info["reward_components"]["combat_potential"] == pytest.approx(
+                0.07
+            )
+            assert info["episode_reward_components"]["combat_potential"] == pytest.approx(
+                0.07
+            )
+        finally:
+            shaped_env.close()
+
+    def test_terminal_combat_potential_is_zeroed(self, monkeypatch):
+        shaped_env = STS2RunEnv(
+            reward_shaping=True,
+            gamma=0.9,
+            start_with_neow=False,
+        )
+        try:
+            _, info = shaped_env.reset(seed=42)
+            run_state = shaped_env._mgr.run_state
+
+            def finish_run(_action):
+                run_state.win_run()
+
+            potentials = iter([0.2])
+            monkeypatch.setattr(
+                shaped_env, "_combat_potential", lambda: next(potentials)
+            )
+            monkeypatch.setattr(shaped_env, "_step_map_choice", finish_run)
+            action = int(np.flatnonzero(info["action_mask"])[0])
+
+            _, reward, terminated, truncated, info = shaped_env.step(action)
+
+            assert terminated
+            assert not truncated
+            assert reward == pytest.approx(1.1 - 0.2)
+            assert info["reward_components"]["combat_potential"] == pytest.approx(
+                -0.2
+            )
+        finally:
+            shaped_env.close()
+
     def test_custom_floor_and_act_rewards_apply_on_act_completion(self):
         shaped_env = STS2RunEnv(
             reward_shaping=True,
@@ -803,7 +1236,13 @@ class TestRewardShaping:
             assert not terminated
             assert not truncated
             assert info["floor"] == 1
-            assert reward == pytest.approx(0.02)
+            assert reward == pytest.approx(0.1195)
+            assert info["reward_components"]["floor_progression"] == pytest.approx(
+                0.02
+            )
+            assert info["reward_components"]["combat_potential"] == pytest.approx(
+                0.0995
+            )
         finally:
             shaped_env.close()
 
@@ -930,6 +1369,35 @@ class TestEpisodeEndContract:
         assert env._mgr.is_over is True
         assert env._mgr.player_won is False
         assert len(info["final_deck"]) == len(env._mgr.run_state.player.deck)
+
+    def test_war_paint_random_upgrades_are_in_terminal_deck_report(self, env):
+        env.reset(seed=42)
+        mgr = RunManager(seed=815, character_id="Ironclad")
+        mgr._phase = RunManager.PHASE_TREASURE
+        mgr._current_reward = RelicReward(
+            mgr.run_state.player.player_id,
+            relic_id="WAR_PAINT",
+            rarity=RelicRarity.COMMON,
+        )
+        env._mgr = mgr
+
+        env.step(_TREASURE_START)
+
+        upgraded_skills = [
+            card
+            for card in mgr.run_state.player.deck
+            if card.upgraded and card.card_type.name == "SKILL"
+        ]
+        assert len(upgraded_skills) == 2
+        mgr.run_state.lose_run()
+        final_deck = env._build_info()["final_deck"]
+        assert [
+            (card["card_id"], card["upgraded"])
+            for card in final_deck
+        ] == [
+            (card.card_id.name, card.upgraded)
+            for card in mgr.run_state.player.deck
+        ]
 
     def test_step_after_termination_raises_closed_env_error(self):
         """A run that ended (win/lose) rejects further steps with

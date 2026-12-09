@@ -135,6 +135,7 @@ def test_mend_option_heals_selected_ally():
     result = mgr._do_rest_site({"option_id": "MEND", "target_player_id": 2})
 
     assert result["description"] == "Mended 18 HP"
+    assert result["hp_healed"] == 18
     assert ally.current_hp == 48
 
 

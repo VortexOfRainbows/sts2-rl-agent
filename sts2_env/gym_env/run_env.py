@@ -28,7 +28,7 @@ for the current game phase are unmasked:
 
 Observation space
 -----------------
-Flat ``float32`` vector of size ``RUN_OBS_SIZE`` (237).
+Flat ``float32`` vector of size ``RUN_OBS_SIZE`` (345).
 
 * Combat observation (202) -- reuses :func:`encode_observation`.
 * Run-level state (20):
@@ -39,13 +39,23 @@ Flat ``float32`` vector of size ``RUN_OBS_SIZE`` (237).
   - phase one-hot (8 phases)                                     (8)
   - ascension_level / 20                                         (1)
   - is_elite flag, is_boss flag                                  (2)
+* Event-option memory scores (4) -- normalized prior floor averages for
+  the currently offered event options, aligned with their action slots.
+* Rest-site memory scores (5) -- normalized prior floor averages for the
+  currently offered rest-site options, aligned with their action slots.
+* Smith card-upgrade memory scores (114) -- normalized prior floor averages
+  for offered upgrade cards, aligned with their choice action slots.
 
 Reward
 ------
 Sparse terminal component: **+1** for winning the run, **-1** for death or
 timeout. Optional shaping also rewards floors and acts completed; card picks
-can receive a bounded bonus based on the average floor count from prior runs
-whose final decks contained that card.
+and relic gains can receive bounded bonuses based on prior floor averages.
+Event choices receive bonuses based on prior outcomes for that event-option pair.
+Rest-site options receive bonuses based on prior outcomes for that option ID.
+Smith upgrades receive separate card-specific bonuses based on previous runs.
+Combat shaping uses a bounded potential based on enemy health removed and player
+health remaining, discounted with the policy gamma.
 
 Compatibility
 -------------
@@ -207,7 +217,16 @@ NUM_PHASES = len(_PHASE_INDEX)
 # ---------------------------------------------------------------------------
 
 _RUN_STATE_SIZE = 20   # see module docstring
-RUN_OBS_SIZE = COMBAT_OBS_SIZE + _RUN_STATE_SIZE  # 202 + 20 = 222
+_EVENT_MEMORY_FEATURES = _LAYOUT.event_size
+_REST_MEMORY_FEATURES = _LAYOUT.rest_size
+_CARD_UPGRADE_MEMORY_FEATURES = _LAYOUT.combat_size - 1
+RUN_OBS_SIZE = (
+    COMBAT_OBS_SIZE
+    + _RUN_STATE_SIZE
+    + _EVENT_MEMORY_FEATURES
+    + _REST_MEMORY_FEATURES
+    + _CARD_UPGRADE_MEMORY_FEATURES
+)
 
 DEFAULT_MAX_STEPS = 10_000
 DEFAULT_MAX_COMBAT_TURNS = 200
@@ -231,8 +250,25 @@ REWARD_WIN = 1.0
 REWARD_DEATH = -1.0
 FLOOR_PROGRESSION_REWARD = 0.02
 ACT_COMPLETION_REWARD = 0.1
-CARD_MEMORY_FLOOR_NORMALIZER = 50.0
-CARD_MEMORY_PICK_REWARD = 0.1
+ITEM_MEMORY_FLOOR_NORMALIZER = 50.0
+ITEM_MEMORY_PICK_REWARD = 0.1
+COMBAT_POTENTIAL_WEIGHT = 0.1
+DEFAULT_REWARD_GAMMA = 0.995
+REST_SITE_HP_THRESHOLD = 0.5
+REST_SITE_HP_PREFERENCE_REWARD = 0.1
+
+_REWARD_COMPONENTS = (
+    "card_memory",
+    "card_upgrade_memory",
+    "event_memory",
+    "relic_memory",
+    "rest_site_memory",
+    "rest_site_hp_preference",
+    "floor_progression",
+    "act_completion",
+    "combat_potential",
+    "terminal",
+)
 
 logger = logging.getLogger(__name__)
 
@@ -262,8 +298,18 @@ class STS2RunEnv(gymnasium.Env):
         Reward added for each newly reached floor when shaping is enabled.
     act_completion_reward : float
         Reward added for each completed act when shaping is enabled.
-    card_memory : mapping[str, float] or None
-        Average prior floor count per card ID, used to shape card-reward picks.
+    gamma : float
+        Discount factor used by the policy; must match it for potential-based shaping.
+    combat_potential_weight : float
+        Scale for the bounded combat potential, enabled with reward shaping.
+    card_memory, relic_memory : mapping[str, float] or None
+        Average prior floor count per item ID, used to shape card or relic picks.
+    card_upgrade_memory : mapping[str, float] or None
+        Average prior floor count per card ID upgraded at a Smith rest site.
+    event_memory : mapping[tuple[str, str], float] or None
+        Average prior floor count per event and option ID, used to shape event choices.
+    rest_site_memory : mapping[str, float] or None
+        Average prior floor count per selected rest-site option ID.
 
     Notes
     -----
@@ -293,9 +339,15 @@ class STS2RunEnv(gymnasium.Env):
         reward_shaping: bool = False, 
         floor_progression_reward: float = FLOOR_PROGRESSION_REWARD,
         act_completion_reward: float = ACT_COMPLETION_REWARD,
+        gamma: float = DEFAULT_REWARD_GAMMA,
+        combat_potential_weight: float = COMBAT_POTENTIAL_WEIGHT,
         run_state: RunState = None,
         start_with_neow: bool = True,
         card_memory: Mapping[str, float] | None = None,
+        card_upgrade_memory: Mapping[str, float] | None = None,
+        relic_memory: Mapping[str, float] | None = None,
+        event_memory: Mapping[tuple[str, str], float] | None = None,
+        rest_site_memory: Mapping[str, float] | None = None,
     ):
         super().__init__()
 
@@ -316,19 +368,56 @@ class STS2RunEnv(gymnasium.Env):
         self.reward_shaping = reward_shaping
         self.floor_progression_reward = floor_progression_reward
         self.act_completion_reward = act_completion_reward
+        if not 0.0 <= gamma <= 1.0:
+            raise ValueError("gamma must be between 0 and 1.")
+        if not combat_potential_weight >= 0.0:
+            raise ValueError("combat_potential_weight must be non-negative.")
+        self.gamma = gamma
+        self.combat_potential_weight = combat_potential_weight
         self.run_state = run_state
         self.start_with_neow = start_with_neow
         self.card_memory = dict(card_memory or {})
+        self.card_upgrade_memory = dict(card_upgrade_memory or {})
+        self.relic_memory = dict(relic_memory or {})
+        self.event_memory = dict(event_memory or {})
+        self.rest_site_memory = dict(rest_site_memory or {})
 
         # Mutable state -- set during reset()
         self._mgr: RunManager | None = None
         self._step_count: int = 0
+        self._card_reward_picks: list[dict[str, Any]] = []
+        self._card_reward_decisions: list[dict[str, Any]] = []
+        self._event_option_picks: list[dict[str, Any]] = []
+        self._rest_site_decisions: list[dict[str, Any]] = []
+        self._card_upgrade_picks: list[dict[str, Any]] = []
+        self._pending_rest_site_smith_index: int | None = None
         #: Set when the episode ends (terminated or truncated). While set,
         #: step() raises ClosedEnvironmentError and the run manager is frozen.
         self._episode_ended: bool = False
 
+        self._relic_reward_picks: list[dict[str, Any]] = []
+        self._episode_reward_components = dict.fromkeys(
+            _REWARD_COMPONENTS, 0.0
+        )
+
     def set_card_memory(self, card_memory: Mapping[str, float]) -> None:
         self.card_memory = dict(card_memory)
+
+    def set_card_upgrade_memory(
+        self, card_upgrade_memory: Mapping[str, float]
+    ) -> None:
+        self.card_upgrade_memory = dict(card_upgrade_memory)
+
+    def set_relic_memory(self, relic_memory: Mapping[str, float]) -> None:
+        self.relic_memory = dict(relic_memory)
+
+    def set_event_memory(
+        self, event_memory: Mapping[tuple[str, str], float]
+    ) -> None:
+        self.event_memory = dict(event_memory)
+
+    def set_rest_site_memory(self, rest_site_memory: Mapping[str, float]) -> None:
+        self.rest_site_memory = dict(rest_site_memory)
 
     # ------------------------------------------------------------------
     # Gymnasium API
@@ -349,6 +438,16 @@ class STS2RunEnv(gymnasium.Env):
             start_with_neow=self.start_with_neow,
         )
         self._step_count = 0
+        self._card_reward_picks = []
+        self._card_reward_decisions = []
+        self._event_option_picks = []
+        self._rest_site_decisions = []
+        self._card_upgrade_picks = []
+        self._pending_rest_site_smith_index = None
+        self._relic_reward_picks = []
+        self._episode_reward_components = dict.fromkeys(
+            _REWARD_COMPONENTS, 0.0
+        )
         self._episode_ended = False
 
         obs = self._encode_obs()
@@ -365,8 +464,12 @@ class STS2RunEnv(gymnasium.Env):
             )
         assert self._mgr is not None, "Must call reset() before step()"
         self._step_count += 1
+        previous_relic_ids = set(self._mgr.run_state.player.relics)
 
-        reward = 0.0
+        reward_components = dict.fromkeys(_REWARD_COMPONENTS, 0.0)
+        previous_combat_potential = (
+            self._combat_potential() if self.reward_shaping else 0.0
+        )
         previous_floor = self._mgr.run_state.total_floor
         previous_act = self._mgr.run_state.current_act_index
         phase = self._mgr.phase
@@ -375,21 +478,29 @@ class STS2RunEnv(gymnasium.Env):
         # ---- dispatch action to RunManager ----
         try:
             if phase != RunManager.PHASE_COMBAT and any(a.get("action") in {"choose", "confirm_choice"} for a in actions):
-                self._step_noncombat_choice(action)
+                reward_components["card_upgrade_memory"] += (
+                    self._step_noncombat_choice(action)
+                )
             elif phase == RunManager.PHASE_COMBAT:
                 self._step_combat(action)
             elif phase == RunManager.PHASE_MAP_CHOICE:
                 self._step_map_choice(action)
             elif phase == RunManager.PHASE_CARD_REWARD:
-                reward += self._step_card_reward(action)
+                reward_components["card_memory"] += self._step_card_reward(action)
             elif phase == RunManager.PHASE_BOSS_RELIC:
                 self._step_boss_relic(action)
             elif phase == RunManager.PHASE_SHOP:
                 self._step_shop(action)
             elif phase == RunManager.PHASE_REST_SITE:
-                self._step_rest_site(action)
+                memory_reward, hp_preference_reward = self._step_rest_site(
+                    action
+                )
+                reward_components["rest_site_memory"] += memory_reward
+                reward_components["rest_site_hp_preference"] += (
+                    hp_preference_reward
+                )
             elif phase == RunManager.PHASE_EVENT:
-                self._step_event(action)
+                reward_components["event_memory"] += self._step_event(action)
             elif phase == RunManager.PHASE_TREASURE:
                 self._step_treasure()
         except Exception:
@@ -398,6 +509,10 @@ class STS2RunEnv(gymnasium.Env):
             logger.exception("STS2RunEnv.step failed during phase %s with action %s", phase, action)
             if not self._mgr.is_over:
                 self._mgr.run_state.lose_run()
+
+        reward_components["relic_memory"] += self._record_new_relic_rewards(
+            previous_relic_ids
+        )
 
         # ---- terminal conditions ----
         terminated = self._mgr.is_over
@@ -421,19 +536,86 @@ class STS2RunEnv(gymnasium.Env):
             acts_completed = max(run_state.current_act_index - previous_act, 0)
             if terminated and self._mgr.player_won and acts_completed == 0:
                 acts_completed = 1
-            reward += floors_gained * self.floor_progression_reward
-            reward += acts_completed * self.act_completion_reward
+            reward_components["floor_progression"] = (
+                floors_gained * self.floor_progression_reward
+            )
+            reward_components["act_completion"] = (
+                acts_completed * self.act_completion_reward
+            )
+            next_combat_potential = (
+                0.0
+                if terminated or truncated
+                else self._combat_potential()
+            )
+            reward_components["combat_potential"] = (
+                self.gamma * next_combat_potential
+                - previous_combat_potential
+            )
 
         if terminated:
-            reward += REWARD_WIN if self._mgr.player_won else REWARD_DEATH
+            reward_components["terminal"] = (
+                REWARD_WIN if self._mgr.player_won else REWARD_DEATH
+            )
         elif truncated:
-            reward += REWARD_DEATH
+            reward_components["terminal"] = REWARD_DEATH
 
         obs = self._encode_obs()
         info = self._build_info()
+        reward = float(sum(reward_components.values()))
+        for component, component_reward in reward_components.items():
+            self._episode_reward_components[component] += component_reward
+        info["reward_components"] = reward_components
+        info["episode_reward_components"] = dict(self._episode_reward_components)
         if terminated or truncated:
             info["is_success"] = bool(terminated and self._mgr.player_won)
         return obs, float(reward), terminated, truncated, info
+
+    def _combat_potential(self) -> float:
+        mgr = self._mgr
+        if mgr is None:
+            return 0.0
+        combat = mgr.get_combat_state()
+        if combat is None or combat.is_over:
+            return 0.0
+
+        enemy_max_hp = sum(max(enemy.max_hp, 0) for enemy in combat.enemies)
+        enemy_current_hp = sum(
+            min(max(enemy.current_hp, 0), max(enemy.max_hp, 0))
+            for enemy in combat.enemies
+        )
+        enemy_progress = (
+            1.0 - enemy_current_hp / enemy_max_hp
+            if enemy_max_hp > 0
+            else 0.0
+        )
+
+        player_states = combat.combat_player_states
+        if player_states:
+            max_player_hp = sum(
+                max(state.creature.max_hp, 0) for state in player_states
+            )
+            current_player_hp = sum(
+                min(
+                    max(state.creature.current_hp, 0),
+                    max(state.creature.max_hp, 0),
+                )
+                for state in player_states
+            )
+            player_health = (
+                current_player_hp / max_player_hp if max_player_hp > 0 else 0.0
+            )
+        else:
+            player = combat.player
+            player_health = (
+                min(max(player.current_hp, 0), max(player.max_hp, 0))
+                / player.max_hp
+                if player.max_hp > 0
+                else 0.0
+            )
+
+        return self.combat_potential_weight * (
+            enemy_progress + player_health
+        )
 
     def action_masks(self) -> np.ndarray:
         """Return a boolean mask over the unified discrete action space.
@@ -618,9 +800,9 @@ class STS2RunEnv(gymnasium.Env):
         local = max(0, min(action - layout.map_start, len(actions) - 1))
         mgr.take_action(actions[local])
 
-    def _card_memory_pick_bonus(
+    def _card_memory_pick_record(
         self, actions: list[dict], card_index: int
-    ) -> float:
+    ) -> dict[str, Any] | None:
         selected = next(
             (
                 item for item in actions
@@ -630,18 +812,96 @@ class STS2RunEnv(gymnasium.Env):
             None,
         )
         if selected is None:
-            return 0.0
+            return None
         card_id = selected.get("card_id")
         if not isinstance(card_id, str):
-            return 0.0
+            raise TypeError("Pick-card action is missing a string card_id.")
         average_floors = self.card_memory.get(card_id)
-        if average_floors is None:
-            return 0.0
-        floor_score = min(
-            max(average_floors / CARD_MEMORY_FLOOR_NORMALIZER, 0.0),
-            1.0,
-        )
-        return CARD_MEMORY_PICK_REWARD * floor_score
+        bonus = 0.0
+        if average_floors is not None:
+            floor_score = min(
+                max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                1.0,
+            )
+            bonus = ITEM_MEMORY_PICK_REWARD * floor_score
+        return {"card_id": card_id, "bonus_reward": bonus}
+
+    def _record_new_relic_rewards(self, previous_relic_ids: set[str]) -> float:
+        mgr = self._mgr
+        assert mgr is not None
+        total_bonus = 0.0
+        for relic_id in mgr.run_state.player.relics:
+            if relic_id in previous_relic_ids:
+                continue
+            average_floors = self.relic_memory.get(relic_id)
+            bonus = 0.0
+            if average_floors is not None:
+                floor_score = min(
+                    max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                    1.0,
+                )
+                bonus = ITEM_MEMORY_PICK_REWARD * floor_score
+            self._relic_reward_picks.append({
+                "relic_id": relic_id,
+                "bonus_reward": bonus,
+            })
+            total_bonus += bonus
+            previous_relic_ids.add(relic_id)
+        return total_bonus
+
+    def _card_reward_decision_record(
+        self,
+        actions: list[dict],
+        decision: str,
+        selected_index: int | None = None,
+        bonus_reward: float = 0.0,
+    ) -> dict[str, Any] | None:
+        mgr = self._mgr
+        assert mgr is not None
+        card_actions = [
+            item for item in actions
+            if item.get("action") == "pick_card"
+        ]
+        if not card_actions:
+            return None
+
+        offered_cards = []
+        for item in card_actions:
+            card_id = item.get("card_id")
+            if not isinstance(card_id, str):
+                raise TypeError("Pick-card offer is missing a string card_id.")
+            offered_cards.append({
+                "card_id": card_id,
+                "rarity": item.get("rarity"),
+                "upgraded": bool(item.get("upgraded", False)),
+                "enchantments": dict(item.get("enchantments", {})),
+            })
+
+        selected_card_id = None
+        if decision == "pick":
+            selected = next(
+                (
+                    item for item in card_actions
+                    if item.get("index") == selected_index
+                ),
+                None,
+            )
+            if selected is None:
+                raise RuntimeError(
+                    "Selected card index was not present in the current offer."
+                )
+            selected_card_id = selected["card_id"]
+
+        return {
+            "floor": int(mgr.run_state.total_floor),
+            "offered_cards": offered_cards,
+            "decision": decision,
+            "selected_card_id": selected_card_id,
+            "selected_card_index": (
+                int(selected_index) if decision == "pick" else None
+            ),
+            "bonus_reward": float(bonus_reward),
+        }
 
     def _step_card_reward(self, action: int) -> float:
         layout = _LAYOUT
@@ -664,25 +924,65 @@ class STS2RunEnv(gymnasium.Env):
             return 0.0
 
         if action == layout.card_reward_reroll and any(a.get("action") == "reroll_card_reward" for a in actions):
+            decision_record = self._card_reward_decision_record(
+                actions, "reroll"
+            )
             mgr.take_action({"action": "reroll_card_reward"})
+            if decision_record is not None:
+                self._card_reward_decisions.append(decision_record)
             return 0.0
 
         if layout.card_reward_extra_start <= action < layout.card_reward_extra_start + layout.card_reward_extra_size:
             card_index = 3 + (action - layout.card_reward_extra_start)
-            bonus = self._card_memory_pick_bonus(actions, card_index)
+            pick_record = self._card_memory_pick_record(actions, card_index)
+            decision_record = self._card_reward_decision_record(
+                actions,
+                "pick",
+                selected_index=card_index,
+                bonus_reward=(
+                    float(pick_record["bonus_reward"])
+                    if pick_record is not None
+                    else 0.0
+                ),
+            )
             mgr.take_action({"action": "pick_card", "index": card_index})
-            return bonus
+            if pick_record is not None:
+                self._card_reward_picks.append(pick_record)
+                if decision_record is not None:
+                    self._card_reward_decisions.append(decision_record)
+                return float(pick_record["bonus_reward"])
+            return 0.0
 
         local = action - layout.card_reward_start
 
         if local == 3 or local < 0 or local > 3:
             # Skip
+            decision_record = self._card_reward_decision_record(
+                actions, "skip"
+            )
             mgr.take_action({"action": "skip"})
+            if decision_record is not None:
+                self._card_reward_decisions.append(decision_record)
             return 0.0
         else:
-            bonus = self._card_memory_pick_bonus(actions, local)
+            pick_record = self._card_memory_pick_record(actions, local)
+            decision_record = self._card_reward_decision_record(
+                actions,
+                "pick",
+                selected_index=local,
+                bonus_reward=(
+                    float(pick_record["bonus_reward"])
+                    if pick_record is not None
+                    else 0.0
+                ),
+            )
             mgr.take_action({"action": "pick_card", "index": local})
-            return bonus
+            if pick_record is not None:
+                self._card_reward_picks.append(pick_record)
+                if decision_record is not None:
+                    self._card_reward_decisions.append(decision_record)
+                return float(pick_record["bonus_reward"])
+            return 0.0
 
     def _step_boss_relic(self, action: int) -> None:
         layout = _LAYOUT
@@ -712,7 +1012,104 @@ class STS2RunEnv(gymnasium.Env):
             # Index out of range -- just leave the shop.
             mgr.take_action({"action": "leave_shop"})
 
-    def _step_rest_site(self, action: int) -> None:
+    def _rest_site_pick_record(
+        self, actions: list[dict], option_index: int
+    ) -> dict[str, Any] | None:
+        mgr = self._mgr
+        assert mgr is not None
+        option = next(
+            (
+                item for index, item in enumerate(actions)
+                if index == option_index
+                and item.get("action") == "rest_option"
+            ),
+            None,
+        )
+        if option is None:
+            return None
+
+        option_id = option.get("option_id")
+        if not isinstance(option_id, str) or not option_id:
+            raise TypeError("Rest-site option is missing a non-empty option_id.")
+
+        player = mgr.run_state.player
+        hp_before = int(player.current_hp)
+        max_hp_before = int(player.max_hp)
+        hp_ratio = (
+            hp_before / max_hp_before if max_hp_before > 0 else 0.0
+        )
+        offered_option_ids = list(dict.fromkeys(
+            item["option_id"]
+            for item in actions
+            if item.get("action") == "rest_option"
+            and isinstance(item.get("option_id"), str)
+        ))
+        preferred_option_ids = (
+            [
+                option_id
+                for option_id in offered_option_ids
+                if option_id != "HEAL"
+            ]
+            if hp_ratio > REST_SITE_HP_THRESHOLD
+            else (["HEAL"] if "HEAL" in offered_option_ids else [])
+        )
+        hp_preference_bonus = (
+            REST_SITE_HP_PREFERENCE_REWARD
+            if option_id in preferred_option_ids
+            else 0.0
+        )
+
+        average_floors = self.rest_site_memory.get(option_id)
+        floor_score = 0.0
+        if average_floors is not None:
+            floor_score = min(
+                max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                1.0,
+            )
+        bonus = ITEM_MEMORY_PICK_REWARD * floor_score
+        offered_options = [
+            {
+                "option_id": item["option_id"],
+                "label": item.get("label", item["option_id"]),
+                "description": item.get("description", ""),
+                "target_player_id": (
+                    int(item["target_player_id"])
+                    if item.get("target_player_id") is not None
+                    else None
+                ),
+            }
+            for item in actions
+            if item.get("action") == "rest_option"
+        ]
+        record: dict[str, Any] = {
+            "floor": int(mgr.run_state.total_floor),
+            "offered_options": offered_options,
+            "option_id": option_id,
+            "label": option.get("label", option_id),
+            "description": option.get("description", ""),
+            "target_player_id": (
+                int(option["target_player_id"])
+                if option.get("target_player_id") is not None
+                else None
+            ),
+            "hp_before": hp_before,
+            "max_hp_before": max_hp_before,
+            "hp_threshold_preferred_options": preferred_option_ids,
+            "hp_threshold_preferred_option": (
+                preferred_option_ids[0]
+                if len(preferred_option_ids) == 1
+                else None
+            ),
+            "hp_preference_bonus": float(hp_preference_bonus),
+            "bonus_reward": float(bonus),
+            "result": "",
+        }
+        if option_id == "SMITH":
+            record["upgraded_card_ids"] = []
+            record["upgraded_cards"] = []
+        return record
+
+    def _step_rest_site(self, action: int) -> tuple[float, float]:
         layout = _LAYOUT
         mgr = self._mgr
         assert mgr is not None
@@ -721,11 +1118,74 @@ class STS2RunEnv(gymnasium.Env):
             if a.get("action") == "rest_option"
         ]
         if not actions:
-            return
+            return 0.0, 0.0
         local = max(0, min(action - layout.rest_start, len(actions) - 1))
-        mgr.take_action(actions[local])
+        record = self._rest_site_pick_record(actions, local)
+        result = mgr.take_action(actions[local])
+        if record is None:
+            return 0.0, 0.0
+        record["result"] = result.get("description", "")
+        if record["option_id"] in {"HEAL", "MEND"}:
+            record["hp_healed"] = int(result["hp_healed"])
+        self._rest_site_decisions.append(record)
+        if (
+            record["option_id"] == "SMITH"
+            and mgr.run_state.pending_choice is not None
+        ):
+            self._pending_rest_site_smith_index = (
+                len(self._rest_site_decisions) - 1
+            )
+        return (
+            float(record["bonus_reward"]),
+            float(record["hp_preference_bonus"]),
+        )
 
-    def _step_event(self, action: int) -> None:
+    def _event_option_pick_record(
+        self, actions: list[dict], option_index: int
+    ) -> dict[str, Any] | None:
+        mgr = self._mgr
+        assert mgr is not None
+        option = next(
+            (
+                item for index, item in enumerate(actions)
+                if index == option_index
+                and item.get("action") == "event_choice"
+            ),
+            None,
+        )
+        if option is None:
+            return None
+
+        event_id = self._event_memory_event_id()
+        option_id = option.get("option_id")
+        if not isinstance(option_id, str):
+            raise TypeError("Event choice is missing a string option_id.")
+
+        average_floors = self.event_memory.get((event_id, option_id))
+        bonus = 0.0
+        if average_floors is not None:
+            floor_score = min(
+                max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                1.0,
+            )
+            bonus = ITEM_MEMORY_PICK_REWARD * floor_score
+        return {
+            "event_id": event_id,
+            "option_id": option_id,
+            "label": option.get("label", option_id),
+            "bonus_reward": bonus,
+        }
+
+    def _event_memory_event_id(self) -> str:
+        mgr = self._mgr
+        assert mgr is not None
+        event = mgr._event_model
+        event_id = getattr(event, "event_id", "") if event is not None else ""
+        if not isinstance(event_id, str) or not event_id:
+            return type(event).__name__ if event is not None else "NoEvent"
+        return event_id
+
+    def _step_event(self, action: int) -> float:
         layout = _LAYOUT
         mgr = self._mgr
         assert mgr is not None
@@ -736,26 +1196,103 @@ class STS2RunEnv(gymnasium.Env):
                 mgr.take_action({"action": "confirm_choice"})
             else:
                 mgr.take_action({"action": "choose", "index": local - 1})
-            return
+            return 0.0
 
         actions = [
             a for a in actions
             if a.get("action") == "event_choice"
         ]
         if not actions:
-            return
+            return 0.0
         local = max(0, min(action - layout.event_start, len(actions) - 1))
+        pick_record = self._event_option_pick_record(actions, local)
         mgr.take_action(actions[local])
+        if pick_record is not None:
+            self._event_option_picks.append(pick_record)
+            return float(pick_record["bonus_reward"])
+        return 0.0
 
-    def _step_noncombat_choice(self, action: int) -> None:
+    def _step_noncombat_choice(self, action: int) -> float:
         mgr = self._mgr
         assert mgr is not None
         layout = _LAYOUT
         local = max(0, min(action - layout.combat_start, layout.combat_size - 1))
+        pending_choice = mgr.run_state.pending_choice
+        choice_options = pending_choice.options if pending_choice is not None else []
         if local == 0:
+            selected_indices = (
+                set(pending_choice.selected_indices)
+                if pending_choice is not None
+                else set()
+            )
             mgr.take_action({"action": "confirm_choice"})
         else:
-            mgr.take_action({"action": "choose", "index": local - 1})
+            selected_index = local - 1
+            mgr.take_action({"action": "choose", "index": selected_index})
+            updated_choice = mgr.run_state.pending_choice
+            if updated_choice is not None:
+                selected_indices = set(updated_choice.selected_indices)
+            elif pending_choice is not None and not pending_choice.is_multi:
+                selected_indices = {selected_index}
+            elif pending_choice is not None:
+                selected_indices = set(pending_choice.selected_indices)
+            else:
+                selected_indices = set()
+
+        if self._pending_rest_site_smith_index is None:
+            return 0.0
+
+        record = self._rest_site_decisions[
+            self._pending_rest_site_smith_index
+        ]
+        upgraded_card_ids = [
+            choice_options[index].card.card_id.name
+            for index in sorted(selected_indices)
+            if 0 <= index < len(choice_options)
+        ]
+        record["upgraded_card_ids"] = upgraded_card_ids
+
+        if pending_choice is not None and mgr.run_state.pending_choice is None:
+            upgraded_cards = [
+                choice_options[index].card
+                for index in sorted(selected_indices)
+                if 0 <= index < len(choice_options)
+            ]
+            record["upgraded_cards"] = [
+                {
+                    "card_id": card.card_id.name,
+                    "instance_id": int(card.instance_id),
+                    "upgraded": bool(card.upgraded),
+                    "enchantments": {
+                        name: int(amount)
+                        for name, amount in card.enchantments.items()
+                    },
+                }
+                for card in upgraded_cards
+            ]
+            bonus = 0.0
+            for card_id in upgraded_card_ids:
+                average_floors = self.card_upgrade_memory.get(card_id)
+                card_bonus = 0.0
+                if average_floors is not None:
+                    floor_score = min(
+                        max(
+                            average_floors / ITEM_MEMORY_FLOOR_NORMALIZER,
+                            0.0,
+                        ),
+                        1.0,
+                    )
+                    card_bonus = ITEM_MEMORY_PICK_REWARD * floor_score
+                self._card_upgrade_picks.append({
+                    "floor": int(mgr.run_state.total_floor),
+                    "card_id": card_id,
+                    "bonus_reward": float(card_bonus),
+                })
+                bonus += card_bonus
+            self._pending_rest_site_smith_index = None
+            return float(bonus)
+
+        return 0.0
 
     def _step_treasure(self) -> None:
         mgr = self._mgr
@@ -841,6 +1378,81 @@ class STS2RunEnv(gymnasium.Env):
         obs[idx + 18] = 1.0 if room == RoomType.ELITE else 0.0
         obs[idx + 19] = 1.0 if room == RoomType.BOSS else 0.0
 
+        if mgr.phase == RunManager.PHASE_EVENT:
+            event_actions = [
+                action for action in mgr.get_available_actions()
+                if action.get("action") == "event_choice"
+            ]
+            event_id = self._event_memory_event_id()
+            memory_start = COMBAT_OBS_SIZE + _RUN_STATE_SIZE
+            for index, event_action in enumerate(
+                event_actions[:_EVENT_MEMORY_FEATURES]
+            ):
+                option_id = event_action.get("option_id")
+                if isinstance(option_id, str):
+                    average_floors = self.event_memory.get(
+                        (event_id, option_id)
+                    )
+                    if average_floors is not None:
+                        obs[memory_start + index] = min(
+                            max(
+                                average_floors / ITEM_MEMORY_FLOOR_NORMALIZER,
+                                0.0,
+                            ),
+                            1.0,
+                        )
+
+        if mgr.phase == RunManager.PHASE_REST_SITE:
+            rest_actions = [
+                action for action in mgr.get_available_actions()
+                if action.get("action") == "rest_option"
+            ]
+            memory_start = (
+                COMBAT_OBS_SIZE
+                + _RUN_STATE_SIZE
+                + _EVENT_MEMORY_FEATURES
+            )
+            for index, rest_action in enumerate(
+                rest_actions[:_REST_MEMORY_FEATURES]
+            ):
+                option_id = rest_action.get("option_id")
+                if isinstance(option_id, str):
+                    average_floors = self.rest_site_memory.get(option_id)
+                    if average_floors is not None:
+                        obs[memory_start + index] = min(
+                            max(
+                                average_floors / ITEM_MEMORY_FLOOR_NORMALIZER,
+                                0.0,
+                            ),
+                            1.0,
+                        )
+
+        if (
+            self._pending_rest_site_smith_index is not None
+            and mgr.run_state.pending_choice is not None
+        ):
+            memory_start = (
+                COMBAT_OBS_SIZE
+                + _RUN_STATE_SIZE
+                + _EVENT_MEMORY_FEATURES
+                + _REST_MEMORY_FEATURES
+            )
+            for index, option in enumerate(
+                mgr.run_state.pending_choice.options[
+                    :_CARD_UPGRADE_MEMORY_FEATURES
+                ]
+            ):
+                card_id = option.card.card_id.name
+                average_floors = self.card_upgrade_memory.get(card_id)
+                if average_floors is not None:
+                    obs[memory_start + index] = min(
+                        max(
+                            average_floors / ITEM_MEMORY_FLOOR_NORMALIZER,
+                            0.0,
+                        ),
+                        1.0,
+                    )
+
         np.clip(obs, OBS_VALUE_LOW, OBS_VALUE_HIGH, out=obs)
         return obs
 
@@ -872,6 +1484,27 @@ class STS2RunEnv(gymnasium.Env):
                         "enchantments": dict(card.enchantments),
                     }
                     for card in rs.player.deck
+                ]
+                info["final_relics"] = list(rs.player.relics)
+                info["card_reward_picks"] = [
+                    dict(pick) for pick in self._card_reward_picks
+                ]
+                info["card_reward_decisions"] = [
+                    dict(decision)
+                    for decision in self._card_reward_decisions
+                ]
+                info["relic_reward_picks"] = [
+                    dict(pick) for pick in self._relic_reward_picks
+                ]
+                info["event_option_picks"] = [
+                    dict(pick) for pick in self._event_option_picks
+                ]
+                info["rest_site_decisions"] = [
+                    dict(decision)
+                    for decision in self._rest_site_decisions
+                ]
+                info["card_upgrade_picks"] = [
+                    dict(pick) for pick in self._card_upgrade_picks
                 ]
         return info
 
