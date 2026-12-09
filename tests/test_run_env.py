@@ -26,6 +26,11 @@ from sts2_env.gym_env.run_env import (
     TOTAL_ACTIONS,
     NUM_PHASES,
     _CARD_UPGRADE_MEMORY_FEATURES,
+    _CARD_UPGRADE_MEMORY_START,
+    _CARD_UPGRADE_DETAIL_START,
+    _CARD_UPGRADE_ID_BITS,
+    _CARD_UPGRADE_PROFILE_FEATURES,
+    _CARD_UPGRADE_SLOT_FEATURES,
     _COMBAT_START,
     _COMBAT_SIZE,
     _MAP_START,
@@ -46,6 +51,9 @@ from sts2_env.gym_env.run_env import (
     _PLAYER_SELECT_SIZE,
     _BOSS_RELIC_START,
     _BOSS_RELIC_SIZE,
+    CARD_UPGRADE_BASE_PICK_REWARD,
+    CARD_UPGRADE_EFFECT_PICK_REWARD,
+    _card_upgrade_profile,
 )
 from sts2_env.cards.regent import make_gather_light
 from sts2_env.monsters.act1_weak import create_shrinker_beetle
@@ -628,7 +636,7 @@ class TestActionMasksPerPhase:
         obs = env._encode_obs()
 
         assert obs.shape == (RUN_OBS_SIZE,)
-        memory_end = RUN_OBS_SIZE - _CARD_UPGRADE_MEMORY_FEATURES
+        memory_end = _CARD_UPGRADE_MEMORY_START
         np.testing.assert_allclose(
             obs[
                 memory_end - (_EVENT_SIZE + _REST_SIZE):
@@ -664,7 +672,7 @@ class TestActionMasksPerPhase:
         env.set_rest_site_memory({"HEAL": 25.0})
 
         obs = env._encode_obs()
-        memory_end = RUN_OBS_SIZE - _CARD_UPGRADE_MEMORY_FEATURES
+        memory_end = _CARD_UPGRADE_MEMORY_START
         np.testing.assert_allclose(
             obs[memory_end - _REST_SIZE:memory_end],
             [0.5, 0.0, 0.0, 0.0, 0.0],
@@ -805,12 +813,40 @@ class TestActionMasksPerPhase:
             "card_id": card_id,
             "instance_id": int(selected_card.instance_id),
             "upgraded": True,
+            "upgrade_effects": _card_upgrade_profile(
+                selected_card.card_id
+            ).as_record(),
             "enchantments": dict(selected_card.enchantments),
         }
         env.set_card_upgrade_memory({card_id: 25.0})
         obs = env._encode_obs()
-        memory_start = RUN_OBS_SIZE - _CARD_UPGRADE_MEMORY_FEATURES
+        memory_start = _CARD_UPGRADE_MEMORY_START
         assert obs[memory_start + choice_action["index"]] == pytest.approx(0.5)
+        detail_start = (
+            _CARD_UPGRADE_DETAIL_START
+            + choice_action["index"] * _CARD_UPGRADE_SLOT_FEATURES
+        )
+        identity = selected_card.card_id.value
+        expected_identity_bits = np.asarray(
+            [
+                (identity >> bit) & 1
+                for bit in range(_CARD_UPGRADE_ID_BITS)
+            ],
+            dtype=np.float32,
+        )
+        np.testing.assert_array_equal(
+            obs[detail_start:detail_start + _CARD_UPGRADE_ID_BITS],
+            expected_identity_bits,
+        )
+        upgrade_profile = _card_upgrade_profile(selected_card.card_id)
+        profile_start = detail_start + _CARD_UPGRADE_ID_BITS
+        np.testing.assert_allclose(
+            obs[
+                profile_start:
+                profile_start + _CARD_UPGRADE_PROFILE_FEATURES
+            ],
+            upgrade_profile.observation_features(),
+        )
 
         _, upgrade_reward, _, _, upgrade_info = env.step(
             _COMBAT_START + 1 + choice_action["index"]
@@ -823,19 +859,38 @@ class TestActionMasksPerPhase:
         assert smith_pick["option_id"] == "SMITH"
         assert card_id in smith_pick["upgraded_card_ids"]
         assert smith_pick["upgraded_cards"] == [expected_upgrade]
-        assert upgrade_reward == pytest.approx(0.05)
+        expected_memory_bonus = 0.05
+        expected_effect_bonus = (
+            CARD_UPGRADE_BASE_PICK_REWARD
+            + CARD_UPGRADE_EFFECT_PICK_REWARD * upgrade_profile.value_score
+        )
+        assert upgrade_reward == pytest.approx(
+            expected_memory_bonus + expected_effect_bonus
+        )
         assert upgrade_info["reward_components"]["card_upgrade_memory"] == (
-            pytest.approx(0.05)
+            pytest.approx(expected_memory_bonus)
+        )
+        assert upgrade_info["reward_components"]["card_upgrade_effect"] == (
+            pytest.approx(expected_effect_bonus)
         )
 
         mgr.run_state.lose_run()
-        assert env._build_info()["card_upgrade_picks"] == [
-            {
-                "floor": int(mgr.run_state.total_floor),
-                "card_id": card_id,
-                "bonus_reward": pytest.approx(0.05),
-            }
-        ]
+        upgrade_pick = env._build_info()["card_upgrade_picks"][0]
+        assert upgrade_pick["floor"] == int(mgr.run_state.total_floor)
+        assert upgrade_pick["card_id"] == card_id
+        assert upgrade_pick["upgrade_effects"] == upgrade_profile.as_record()
+        assert upgrade_pick["memory_bonus_reward"] == pytest.approx(
+            expected_memory_bonus
+        )
+        assert upgrade_pick["base_bonus_reward"] == pytest.approx(
+            CARD_UPGRADE_BASE_PICK_REWARD
+        )
+        assert upgrade_pick["upgrade_effect_bonus_reward"] == pytest.approx(
+            CARD_UPGRADE_EFFECT_PICK_REWARD * upgrade_profile.value_score
+        )
+        assert upgrade_pick["bonus_reward"] == pytest.approx(
+            expected_memory_bonus + expected_effect_bonus
+        )
 
     def test_multiplayer_combat_mask_exposes_player_select_actions(self, env):
         env.reset(seed=42)

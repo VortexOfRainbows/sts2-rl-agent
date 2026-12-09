@@ -28,7 +28,7 @@ for the current game phase are unmasked:
 
 Observation space
 -----------------
-Flat ``float32`` vector of size ``RUN_OBS_SIZE`` (345).
+Flat ``float32`` vector of size ``RUN_OBS_SIZE`` (2739).
 
 * Combat observation (202) -- reuses :func:`encode_observation`.
 * Run-level state (20):
@@ -45,6 +45,10 @@ Flat ``float32`` vector of size ``RUN_OBS_SIZE`` (345).
   currently offered rest-site options, aligned with their action slots.
 * Smith card-upgrade memory scores (114) -- normalized prior floor averages
   for offered upgrade cards, aligned with their choice action slots.
+* Smith card identities (114 x 10) -- binary ``CardId`` values, aligned with
+  offered cards.
+* Smith upgrade profiles (114 x 11) -- upgrade availability, estimated impact,
+  and normalized changes to card stats/effects, aligned with offered cards.
 
 Reward
 ------
@@ -67,18 +71,20 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 import gymnasium
 import numpy as np
 from gymnasium import spaces
 
+from sts2_env.cards.factory import create_card
 from sts2_env.core.constants import (
     ACTION_SPACE_SIZE as COMBAT_ACTION_SPACE_SIZE,
     MAX_ENEMIES,
     MAX_HAND_SIZE,
 )
-from sts2_env.core.enums import RoomType
+from sts2_env.core.enums import CardId, RoomType
 from sts2_env.gym_env.action_space import (
     action_to_card_and_target,
     action_to_potion_and_target,
@@ -220,12 +226,40 @@ _RUN_STATE_SIZE = 20   # see module docstring
 _EVENT_MEMORY_FEATURES = _LAYOUT.event_size
 _REST_MEMORY_FEATURES = _LAYOUT.rest_size
 _CARD_UPGRADE_MEMORY_FEATURES = _LAYOUT.combat_size - 1
+_CARD_UPGRADE_MEMORY_START = (
+    COMBAT_OBS_SIZE
+    + _RUN_STATE_SIZE
+    + _EVENT_MEMORY_FEATURES
+    + _REST_MEMORY_FEATURES
+)
+_CARD_UPGRADE_ID_BITS = max(card_id.value for card_id in CardId).bit_length()
+_CARD_UPGRADE_PROFILE_FEATURE_NAMES = (
+    "upgrade_available",
+    "upgrade_value_score",
+    "damage_delta",
+    "block_delta",
+    "cost_delta",
+    "star_cost_delta",
+    "effect_vars_positive_delta",
+    "effect_vars_negative_delta",
+    "effect_vars_changed",
+    "keyword_delta",
+    "tag_delta",
+)
+_CARD_UPGRADE_PROFILE_FEATURES = len(_CARD_UPGRADE_PROFILE_FEATURE_NAMES)
+_CARD_UPGRADE_SLOT_FEATURES = (
+    _CARD_UPGRADE_ID_BITS + _CARD_UPGRADE_PROFILE_FEATURES
+)
+_CARD_UPGRADE_DETAIL_START = (
+    _CARD_UPGRADE_MEMORY_START + _CARD_UPGRADE_MEMORY_FEATURES
+)
 RUN_OBS_SIZE = (
     COMBAT_OBS_SIZE
     + _RUN_STATE_SIZE
     + _EVENT_MEMORY_FEATURES
     + _REST_MEMORY_FEATURES
     + _CARD_UPGRADE_MEMORY_FEATURES
+    + _CARD_UPGRADE_MEMORY_FEATURES * _CARD_UPGRADE_SLOT_FEATURES
 )
 
 DEFAULT_MAX_STEPS = 10_000
@@ -256,10 +290,13 @@ COMBAT_POTENTIAL_WEIGHT = 0.1
 DEFAULT_REWARD_GAMMA = 0.995
 REST_SITE_HP_THRESHOLD = 0.5
 REST_SITE_HP_PREFERENCE_REWARD = 0.1
+CARD_UPGRADE_BASE_PICK_REWARD = 0.01
+CARD_UPGRADE_EFFECT_PICK_REWARD = 0.05
 
 _REWARD_COMPONENTS = (
     "card_memory",
     "card_upgrade_memory",
+    "card_upgrade_effect",
     "event_memory",
     "relic_memory",
     "rest_site_memory",
@@ -271,6 +308,126 @@ _REWARD_COMPONENTS = (
 )
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class _CardUpgradeProfile:
+    available: bool
+    value_score: float
+    damage_delta: int
+    block_delta: int
+    cost_delta: int
+    star_cost_delta: int
+    effect_vars_positive_delta: int
+    effect_vars_negative_delta: int
+    effect_vars_changed: int
+    keyword_delta: int
+    tag_delta: int
+
+    def observation_features(self) -> tuple[float, ...]:
+        return (
+            float(self.available),
+            self.value_score,
+            _normalize_upgrade_delta(self.damage_delta, 20.0),
+            _normalize_upgrade_delta(self.block_delta, 20.0),
+            _normalize_upgrade_delta(self.cost_delta, 3.0),
+            _normalize_upgrade_delta(self.star_cost_delta, 6.0),
+            _normalize_upgrade_delta(self.effect_vars_positive_delta, 20.0),
+            _normalize_upgrade_delta(self.effect_vars_negative_delta, 20.0),
+            _normalize_upgrade_delta(self.effect_vars_changed, 10.0),
+            _normalize_upgrade_delta(self.keyword_delta, 5.0),
+            _normalize_upgrade_delta(self.tag_delta, 5.0),
+        )
+
+    def as_record(self) -> dict[str, int | float | bool]:
+        return {
+            "upgrade_available": self.available,
+            "upgrade_value_score": self.value_score,
+            "damage_delta": self.damage_delta,
+            "block_delta": self.block_delta,
+            "cost_delta": self.cost_delta,
+            "star_cost_delta": self.star_cost_delta,
+            "effect_vars_positive_delta": self.effect_vars_positive_delta,
+            "effect_vars_negative_delta": self.effect_vars_negative_delta,
+            "effect_vars_changed": self.effect_vars_changed,
+            "keyword_delta": self.keyword_delta,
+            "tag_delta": self.tag_delta,
+        }
+
+
+def _normalize_upgrade_delta(value: int, scale: float) -> float:
+    return float(np.clip(value / scale, -1.0, 1.0))
+
+
+@lru_cache(maxsize=None)
+def _card_upgrade_profile(card_id: CardId) -> _CardUpgradeProfile:
+    base = create_card(card_id)
+    upgraded = create_card(card_id, upgraded=True)
+    if not upgraded.upgraded:
+        return _CardUpgradeProfile(
+            available=False,
+            value_score=0.0,
+            damage_delta=0,
+            block_delta=0,
+            cost_delta=0,
+            star_cost_delta=0,
+            effect_vars_positive_delta=0,
+            effect_vars_negative_delta=0,
+            effect_vars_changed=0,
+            keyword_delta=0,
+            tag_delta=0,
+        )
+
+    damage_delta = (upgraded.base_damage or 0) - (base.base_damage or 0)
+    block_delta = (upgraded.base_block or 0) - (base.base_block or 0)
+    cost_delta = upgraded.cost - base.cost
+    star_cost_delta = upgraded.star_cost - base.star_cost
+    effect_var_deltas = {
+        key: upgraded.effect_vars.get(key, 0) - base.effect_vars.get(key, 0)
+        for key in base.effect_vars.keys() | upgraded.effect_vars.keys()
+    }
+    positive_effect_delta = sum(
+        max(delta, 0) for delta in effect_var_deltas.values()
+    )
+    negative_effect_delta = sum(
+        min(delta, 0) for delta in effect_var_deltas.values()
+    )
+    beneficial_effect_delta = sum(
+        max(
+            -delta if "cost" in key.lower() or "loss" in key.lower() else delta,
+            0,
+        )
+        for key, delta in effect_var_deltas.items()
+    )
+    keyword_delta = len(upgraded.keywords - base.keywords) - len(
+        base.keywords - upgraded.keywords
+    )
+    tag_delta = len(upgraded.tags - base.tags) - len(base.tags - upgraded.tags)
+    value_score = min(
+        1.0,
+        max(damage_delta, 0) / 10.0
+        + max(block_delta, 0) / 10.0
+        + max(-cost_delta, 0) / 2.0
+        + max(-star_cost_delta, 0) / 4.0
+        + beneficial_effect_delta / 20.0
+        + max(keyword_delta, 0) * 0.1
+        + max(tag_delta, 0) * 0.05,
+    )
+    return _CardUpgradeProfile(
+        available=True,
+        value_score=float(value_score),
+        damage_delta=damage_delta,
+        block_delta=block_delta,
+        cost_delta=cost_delta,
+        star_cost_delta=star_cost_delta,
+        effect_vars_positive_delta=positive_effect_delta,
+        effect_vars_negative_delta=negative_effect_delta,
+        effect_vars_changed=sum(
+            delta != 0 for delta in effect_var_deltas.values()
+        ),
+        keyword_delta=keyword_delta,
+        tag_delta=tag_delta,
+    )
 
 
 class STS2RunEnv(gymnasium.Env):
@@ -478,9 +635,11 @@ class STS2RunEnv(gymnasium.Env):
         # ---- dispatch action to RunManager ----
         try:
             if phase != RunManager.PHASE_COMBAT and any(a.get("action") in {"choose", "confirm_choice"} for a in actions):
-                reward_components["card_upgrade_memory"] += (
-                    self._step_noncombat_choice(action)
+                memory_reward, effect_reward = self._step_noncombat_choice(
+                    action
                 )
+                reward_components["card_upgrade_memory"] += memory_reward
+                reward_components["card_upgrade_effect"] += effect_reward
             elif phase == RunManager.PHASE_COMBAT:
                 self._step_combat(action)
             elif phase == RunManager.PHASE_MAP_CHOICE:
@@ -1212,7 +1371,7 @@ class STS2RunEnv(gymnasium.Env):
             return float(pick_record["bonus_reward"])
         return 0.0
 
-    def _step_noncombat_choice(self, action: int) -> float:
+    def _step_noncombat_choice(self, action: int) -> tuple[float, float]:
         mgr = self._mgr
         assert mgr is not None
         layout = _LAYOUT
@@ -1240,17 +1399,17 @@ class STS2RunEnv(gymnasium.Env):
                 selected_indices = set()
 
         if self._pending_rest_site_smith_index is None:
-            return 0.0
+            return 0.0, 0.0
 
         record = self._rest_site_decisions[
             self._pending_rest_site_smith_index
         ]
-        upgraded_card_ids = [
+        selected_card_ids = [
             choice_options[index].card.card_id.name
             for index in sorted(selected_indices)
             if 0 <= index < len(choice_options)
         ]
-        record["upgraded_card_ids"] = upgraded_card_ids
+        record["selected_card_ids"] = selected_card_ids
 
         if pending_choice is not None and mgr.run_state.pending_choice is None:
             upgraded_cards = [
@@ -1258,11 +1417,18 @@ class STS2RunEnv(gymnasium.Env):
                 for index in sorted(selected_indices)
                 if 0 <= index < len(choice_options)
             ]
+            upgraded_card_ids = [
+                card.card_id.name for card in upgraded_cards if card.upgraded
+            ]
+            record["upgraded_card_ids"] = upgraded_card_ids
             record["upgraded_cards"] = [
                 {
                     "card_id": card.card_id.name,
                     "instance_id": int(card.instance_id),
                     "upgraded": bool(card.upgraded),
+                    "upgrade_effects": _card_upgrade_profile(
+                        card.card_id
+                    ).as_record(),
                     "enchantments": {
                         name: int(amount)
                         for name, amount in card.enchantments.items()
@@ -1270,10 +1436,15 @@ class STS2RunEnv(gymnasium.Env):
                 }
                 for card in upgraded_cards
             ]
-            bonus = 0.0
-            for card_id in upgraded_card_ids:
+            memory_bonus = 0.0
+            effect_bonus = 0.0
+            for card in upgraded_cards:
+                if not card.upgraded:
+                    continue
+                card_id = card.card_id.name
+                profile = _card_upgrade_profile(card.card_id)
                 average_floors = self.card_upgrade_memory.get(card_id)
-                card_bonus = 0.0
+                memory_card_bonus = 0.0
                 if average_floors is not None:
                     floor_score = min(
                         max(
@@ -1282,17 +1453,32 @@ class STS2RunEnv(gymnasium.Env):
                         ),
                         1.0,
                     )
-                    card_bonus = ITEM_MEMORY_PICK_REWARD * floor_score
+                    memory_card_bonus = ITEM_MEMORY_PICK_REWARD * floor_score
+                base_bonus = CARD_UPGRADE_BASE_PICK_REWARD
+                effect_card_bonus = (
+                    CARD_UPGRADE_EFFECT_PICK_REWARD * profile.value_score
+                )
+                card_bonus = (
+                    memory_card_bonus + base_bonus + effect_card_bonus
+                )
                 self._card_upgrade_picks.append({
                     "floor": int(mgr.run_state.total_floor),
                     "card_id": card_id,
+                    "upgrade_effects": profile.as_record(),
+                    "memory_bonus_reward": float(memory_card_bonus),
+                    "base_bonus_reward": float(base_bonus),
+                    "upgrade_effect_bonus_reward": float(
+                        effect_card_bonus
+                    ),
                     "bonus_reward": float(card_bonus),
                 })
-                bonus += card_bonus
+                memory_bonus += memory_card_bonus
+                effect_bonus += base_bonus + effect_card_bonus
+            record["card_upgrade_effect_bonus_reward"] = float(effect_bonus)
             self._pending_rest_site_smith_index = None
-            return float(bonus)
+            return float(memory_bonus), float(effect_bonus)
 
-        return 0.0
+        return 0.0, 0.0
 
     def _step_treasure(self) -> None:
         mgr = self._mgr
@@ -1431,12 +1617,8 @@ class STS2RunEnv(gymnasium.Env):
             self._pending_rest_site_smith_index is not None
             and mgr.run_state.pending_choice is not None
         ):
-            memory_start = (
-                COMBAT_OBS_SIZE
-                + _RUN_STATE_SIZE
-                + _EVENT_MEMORY_FEATURES
-                + _REST_MEMORY_FEATURES
-            )
+            memory_start = _CARD_UPGRADE_MEMORY_START
+            detail_start = _CARD_UPGRADE_DETAIL_START
             for index, option in enumerate(
                 mgr.run_state.pending_choice.options[
                     :_CARD_UPGRADE_MEMORY_FEATURES
@@ -1452,6 +1634,20 @@ class STS2RunEnv(gymnasium.Env):
                         ),
                         1.0,
                     )
+                slot_start = (
+                    detail_start + index * _CARD_UPGRADE_SLOT_FEATURES
+                )
+                card_id_value = option.card.card_id.value
+                for bit in range(_CARD_UPGRADE_ID_BITS):
+                    obs[slot_start + bit] = float(
+                        (card_id_value >> bit) & 1
+                    )
+                profile = _card_upgrade_profile(option.card.card_id)
+                profile_start = slot_start + _CARD_UPGRADE_ID_BITS
+                obs[
+                    profile_start:
+                    profile_start + _CARD_UPGRADE_PROFILE_FEATURES
+                ] = profile.observation_features()
 
         np.clip(obs, OBS_VALUE_LOW, OBS_VALUE_HIGH, out=obs)
         return obs
