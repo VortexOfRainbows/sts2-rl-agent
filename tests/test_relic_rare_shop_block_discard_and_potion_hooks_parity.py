@@ -257,6 +257,32 @@ def test_alchemical_coffer_adds_slots_and_fills_new_potion_slots():
     assert len(run_state.player.held_potions()) == start_held + 4
 
 
+def test_potion_slot_relics_obtained_with_stale_combat_state_use_run_player():
+    for seed, relic_id, slot_bonus, potion_count in (
+        (1012, "ALCHEMICAL_COFFER", 4, 4),
+        (1013, "PHIAL_HOLSTER", 1, 2),
+    ):
+        run_state = RunState(seed=seed, character_id="Ironclad")
+        run_state.player.deck = create_ironclad_starter_deck()
+        combat = CombatState(
+            player_hp=run_state.player.current_hp,
+            player_max_hp=run_state.player.max_hp,
+            deck=run_state.player.deck,
+            rng_seed=seed,
+            character_id="Ironclad",
+            player_state=run_state.player,
+        )
+        combat._combat_started = True
+        combat.is_over = True
+        assert run_state.player.combat_state is combat
+        start_slots = run_state.player.max_potion_slots
+        start_held = len(run_state.player.held_potions())
+
+        assert run_state.player.obtain_relic(relic_id)
+        assert run_state.player.max_potion_slots == start_slots + slot_bonus
+        assert len(run_state.player.held_potions()) == start_held + potion_count
+
+
 def test_alchemical_coffer_fills_added_slots_not_existing_empty_slots():
     run_state = RunState(seed=1010, character_id="Ironclad")
     run_state.player.max_potion_slots = 3

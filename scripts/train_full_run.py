@@ -44,6 +44,8 @@ def make_env(
     reward_shaping: bool = True,
     floor_progression_reward: float | None = None,
     act_completion_reward: float | None = None,
+    gamma: float = 0.995,
+    combat_potential_weight: float = 0.1,
 ):
     """Create a single STS2RunEnv wrapped with ActionMasker."""
     from sts2_env.gym_env.run_env import STS2RunEnv
@@ -54,6 +56,8 @@ def make_env(
             reward_shaping=reward_shaping,
             floor_progression_reward=floor_progression_reward,
             act_completion_reward=act_completion_reward,
+            gamma=gamma,
+            combat_potential_weight=combat_potential_weight,
             max_steps=MAX_EPISODE_STEPS,
         )
         env.reset(seed=seed)
@@ -68,6 +72,8 @@ def make_masked_env(
     reward_shaping: bool = True,
     floor_progression_reward: float | None = None,
     act_completion_reward: float | None = None,
+    gamma: float = 0.995,
+    combat_potential_weight: float = 0.1,
 ):
     """Create a masked env factory for vectorised envs."""
     try:
@@ -88,6 +94,8 @@ def make_masked_env(
             reward_shaping=reward_shaping,
             floor_progression_reward=floor_progression_reward,
             act_completion_reward=act_completion_reward,
+            gamma=gamma,
+            combat_potential_weight=combat_potential_weight,
             max_steps=MAX_EPISODE_STEPS,
         )
         env = ActionMasker(env, mask_fn)
@@ -100,6 +108,8 @@ def get_reward_tag(
     reward_shaping: bool,
     floor_progression_reward: float | None = None,
     act_completion_reward: float | None = None,
+    combat_potential_weight: float = 0.1,
+    gamma: float = 0.995,
 ) -> str:
     if not reward_shaping:
         return "sparse_reward"
@@ -111,6 +121,8 @@ def get_reward_tag(
     return (
         f"reward_shaped_floor_{floor_reward:g}"
         f"_act_{act_reward:g}"
+        f"_combat_{combat_potential_weight:g}"
+        f"_gamma_{gamma:g}"
     ).replace(".", "p")
 
 
@@ -120,6 +132,8 @@ def _make_floor_eval_callback(
     reward_shaping: bool = True,
     floor_progression_reward: float | None = None,
     act_completion_reward: float | None = None,
+    gamma: float = 0.995,
+    combat_potential_weight: float = 0.1,
     **callback_kwargs: Any,
 ) -> Any:
     floor_reward, act_reward = _resolve_reward_scales(
@@ -132,11 +146,293 @@ def _make_floor_eval_callback(
             self.reward_shaping = reward_shaping
             self.floor_progression_reward = floor_reward
             self.act_completion_reward = act_reward
+            self.gamma = gamma
+            self.combat_potential_weight = combat_potential_weight
             self.evaluations_floors: list[list[int]] = []
             self._current_evaluation_floors: list[int] = []
             self.evaluations_acts: list[list[int]] = []
             self._current_evaluation_acts: list[int] = []
+            self._card_floor_totals: dict[str, tuple[int, int]] = {}
+            self._card_upgrade_floor_totals: dict[str, tuple[int, int]] = {}
+            self._relic_floor_totals: dict[str, tuple[int, int]] = {}
+            self._event_floor_totals: dict[tuple[str, str], tuple[int, int]] = {}
+            self._rest_site_floor_totals: dict[str, tuple[int, int]] = {}
+            self.card_memory: dict[str, float] = {}
+            self.card_upgrade_memory: dict[str, float] = {}
+            self.relic_memory: dict[str, float] = {}
+            self.event_memory: dict[tuple[str, str], float] = {}
+            self.rest_site_memory: dict[str, float] = {}
+            self.training_item_reward_episodes: list[dict[str, Any]] = []
             super().__init__(*args, **kwargs)
+
+        def _update_item_memory(self) -> None:
+            local_values = getattr(self, "locals", {})
+            infos = local_values.get("infos")
+            dones = local_values.get("dones")
+            if infos is None or dones is None:
+                return
+
+            updated = False
+            for worker_index, (done, info) in enumerate(zip(dones, infos)):
+                if not done:
+                    continue
+                if (
+                    "final_deck" not in info
+                    or "final_relics" not in info
+                    or "floor" not in info
+                    or "max_hp" not in info
+                ):
+                    raise RuntimeError(
+                        "A completed training episode was missing its final "
+                        "deck, relics, max HP, or floor count."
+                    )
+                card_picks = info.get("card_reward_picks")
+                card_decisions = info.get("card_reward_decisions")
+                card_upgrade_picks = info.get("card_upgrade_picks")
+                relic_picks = info.get("relic_reward_picks")
+                event_picks = info.get("event_option_picks")
+                rest_site_decisions = info.get("rest_site_decisions")
+                reward_components = info.get("episode_reward_components")
+                if (
+                    not isinstance(card_picks, list)
+                    or not isinstance(card_decisions, list)
+                    or not isinstance(card_upgrade_picks, list)
+                    or not isinstance(relic_picks, list)
+                    or not isinstance(event_picks, list)
+                    or not isinstance(rest_site_decisions, list)
+                    or not isinstance(reward_components, dict)
+                    or "is_success" not in info
+                ):
+                    raise RuntimeError(
+                        "A completed training episode was missing its reward "
+                        "picks, card-offer decisions, component totals, or outcome."
+                    )
+
+                floor = int(info["floor"])
+                self.training_item_reward_episodes.append({
+                    "episode": len(self.training_item_reward_episodes) + 1,
+                    "worker": worker_index,
+                    "floors_reached": floor,
+                    "is_success": bool(info["is_success"]),
+                    "final_deck": info["final_deck"],
+                    "final_relics": info["final_relics"],
+                    "max_hp": int(info["max_hp"]),
+                    "card_picks": card_picks,
+                    "card_reward_decisions": card_decisions,
+                    "card_upgrade_picks": card_upgrade_picks,
+                    "relic_picks": relic_picks,
+                    "event_picks": event_picks,
+                    "rest_site_decisions": rest_site_decisions,
+                    "reward_components": reward_components,
+                })
+                card_ids = {card["card_id"] for card in info["final_deck"]}
+                for card_id in card_ids:
+                    if not isinstance(card_id, str):
+                        raise TypeError("Final deck card IDs must be strings.")
+                    count, total_floors = self._card_floor_totals.get(
+                        card_id, (0, 0)
+                    )
+                    self._card_floor_totals[card_id] = (
+                        count + 1,
+                        total_floors + floor,
+                    )
+                upgraded_card_ids = {
+                    pick["card_id"] for pick in card_upgrade_picks
+                }
+                for card_id in upgraded_card_ids:
+                    if not isinstance(card_id, str) or not card_id:
+                        raise TypeError(
+                            "Card upgrade picks must have non-empty card IDs."
+                        )
+                    count, total_floors = (
+                        self._card_upgrade_floor_totals.get(card_id, (0, 0))
+                    )
+                    self._card_upgrade_floor_totals[card_id] = (
+                        count + 1,
+                        total_floors + floor,
+                    )
+                relic_ids = set(info["final_relics"])
+                for relic_id in relic_ids:
+                    if not isinstance(relic_id, str):
+                        raise TypeError("Final relic IDs must be strings.")
+                    count, total_floors = self._relic_floor_totals.get(
+                        relic_id, (0, 0)
+                    )
+                    self._relic_floor_totals[relic_id] = (
+                        count + 1,
+                        total_floors + floor,
+                    )
+                event_options = {
+                    (pick["event_id"], pick["option_id"])
+                    for pick in event_picks
+                }
+                for event_option in event_options:
+                    if not all(
+                        isinstance(value, str) and value
+                        for value in event_option
+                    ):
+                        raise TypeError(
+                            "Event picks must have non-empty event and option IDs."
+                        )
+                    count, total_floors = self._event_floor_totals.get(
+                        event_option, (0, 0)
+                    )
+                    self._event_floor_totals[event_option] = (
+                        count + 1,
+                        total_floors + floor,
+                    )
+                rest_site_options = {
+                    decision["option_id"]
+                    for decision in rest_site_decisions
+                }
+                for option_id in rest_site_options:
+                    if not isinstance(option_id, str) or not option_id:
+                        raise TypeError(
+                            "Rest-site decisions must have non-empty option IDs."
+                        )
+                    count, total_floors = self._rest_site_floor_totals.get(
+                        option_id, (0, 0)
+                    )
+                    self._rest_site_floor_totals[option_id] = (
+                        count + 1,
+                        total_floors + floor,
+                    )
+                updated = True
+
+            if not updated:
+                return
+
+            self.card_memory = {
+                card_id: total_floors / count
+                for card_id, (count, total_floors)
+                in self._card_floor_totals.items()
+            }
+            self.card_upgrade_memory = {
+                card_id: total_floors / count
+                for card_id, (count, total_floors)
+                in self._card_upgrade_floor_totals.items()
+            }
+            self.relic_memory = {
+                relic_id: total_floors / count
+                for relic_id, (count, total_floors)
+                in self._relic_floor_totals.items()
+            }
+            self.event_memory = {
+                event_option: total_floors / count
+                for event_option, (count, total_floors)
+                in self._event_floor_totals.items()
+            }
+            self.rest_site_memory = {
+                option_id: total_floors / count
+                for option_id, (count, total_floors)
+                in self._rest_site_floor_totals.items()
+            }
+            for vector_env in (
+                getattr(self, "training_env", None),
+                getattr(self, "eval_env", None),
+            ):
+                if vector_env is not None:
+                    vector_env.env_method("set_card_memory", self.card_memory)
+                    vector_env.env_method(
+                        "set_card_upgrade_memory", self.card_upgrade_memory
+                    )
+                    vector_env.env_method("set_relic_memory", self.relic_memory)
+                    vector_env.env_method("set_event_memory", self.event_memory)
+                    vector_env.env_method(
+                        "set_rest_site_memory", self.rest_site_memory
+                    )
+
+        def save_item_reward_history(self, output_path: Path) -> None:
+            from sts2_env.gym_env.run_env import (
+                ITEM_MEMORY_FLOOR_NORMALIZER,
+                ITEM_MEMORY_PICK_REWARD,
+            )
+
+            def format_item_memory(
+                item_totals: dict[str, tuple[int, int]],
+                item_key: str,
+            ) -> list[dict[str, Any]]:
+                result = []
+                for item_id, (count, total_floors) in sorted(item_totals.items()):
+                    average_floors = total_floors / count
+                    floor_score = min(
+                        max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                        1.0,
+                    )
+                    result.append({
+                        item_key: item_id,
+                        "runs_in_final_inventory": count,
+                        "average_floors": average_floors,
+                        "final_pick_bonus": ITEM_MEMORY_PICK_REWARD * floor_score,
+                    })
+                return result
+
+            final_event_memory = []
+            for (event_id, option_id), (count, total_floors) in sorted(
+                self._event_floor_totals.items()
+            ):
+                average_floors = total_floors / count
+                floor_score = min(
+                    max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                    1.0,
+                )
+                final_event_memory.append({
+                    "event_id": event_id,
+                    "option_id": option_id,
+                    "runs_with_option": count,
+                    "average_floors": average_floors,
+                    "final_pick_bonus": ITEM_MEMORY_PICK_REWARD * floor_score,
+                })
+
+            final_rest_site_memory = []
+            for option_id, (count, total_floors) in sorted(
+                self._rest_site_floor_totals.items()
+            ):
+                average_floors = total_floors / count
+                floor_score = min(
+                    max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                    1.0,
+                )
+                final_rest_site_memory.append({
+                    "option_id": option_id,
+                    "runs_with_option": count,
+                    "average_floors": average_floors,
+                    "final_pick_bonus": ITEM_MEMORY_PICK_REWARD * floor_score,
+                })
+
+            final_card_upgrade_memory = []
+            for card_id, (count, total_floors) in sorted(
+                self._card_upgrade_floor_totals.items()
+            ):
+                average_floors = total_floors / count
+                floor_score = min(
+                    max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                    1.0,
+                )
+                final_card_upgrade_memory.append({
+                    "card_id": card_id,
+                    "runs_upgraded": count,
+                    "average_floors": average_floors,
+                    "final_upgrade_bonus": ITEM_MEMORY_PICK_REWARD * floor_score,
+                })
+
+            report = {
+                "training_episodes": self.training_item_reward_episodes,
+                "final_card_memory": format_item_memory(
+                    self._card_floor_totals, "card_id"
+                ),
+                "final_card_upgrade_memory": final_card_upgrade_memory,
+                "final_relic_memory": format_item_memory(
+                    self._relic_floor_totals, "relic_id"
+                ),
+                "final_event_memory": final_event_memory,
+                "final_rest_site_memory": final_rest_site_memory,
+            }
+            temporary_path = output_path.with_name(f".{output_path.name}.tmp")
+            temporary_path.write_text(
+                json.dumps(report, indent=2) + "\n", encoding="utf-8"
+            )
+            temporary_path.replace(output_path)
 
         def _log_success_callback(
             self, locals_: dict[str, Any], globals_: dict[str, Any]
@@ -155,6 +451,7 @@ def _make_floor_eval_callback(
                 self._current_evaluation_floors = []
                 self._current_evaluation_acts = []
 
+            self._update_item_memory()
             continue_training = super()._on_step()
             if is_evaluation_step and self.log_path is not None:
                 if len(self._current_evaluation_floors) != self.n_eval_episodes:
@@ -182,6 +479,8 @@ def _make_floor_eval_callback(
                     reward_shaping=self.reward_shaping,
                     floor_progression_reward=self.floor_progression_reward,
                     act_completion_reward=self.act_completion_reward,
+                    gamma=self.gamma,
+                    combat_potential_weight=self.combat_potential_weight,
                     **save_kwargs,
                 )
             return continue_training
@@ -206,6 +505,7 @@ def train(args):
     print(f"  total_timesteps: {args.total_timesteps}")
     print(f"  learning_rate:   {args.lr}")
     print(f"  batch_size:      {args.batch_size}")
+    print(f"  gamma:           {args.gamma}")
     print(f"  reward_shaping:  {args.reward_shaping}")
     floor_reward, act_reward = _resolve_reward_scales(
         args.floor_progression_reward,
@@ -214,6 +514,7 @@ def train(args):
     if args.reward_shaping:
         print(f"  floor reward:    {floor_reward}")
         print(f"  act reward:      {act_reward}")
+        print(f"  combat potential: {args.combat_potential_weight}")
     print(f"  output_dir:      {args.output_dir}")
     print()
 
@@ -223,6 +524,8 @@ def train(args):
         args.reward_shaping,
         floor_reward,
         act_reward,
+        args.combat_potential_weight,
+        args.gamma,
     )
     best_model_staging_dir = output_dir / "_best_model_staging"
 
@@ -235,6 +538,8 @@ def train(args):
                 args.reward_shaping,
                 floor_reward,
                 act_reward,
+                gamma=args.gamma,
+                combat_potential_weight=args.combat_potential_weight,
             )
             for i in range(args.n_envs)
         ])
@@ -246,6 +551,8 @@ def train(args):
                 args.reward_shaping,
                 floor_reward,
                 act_reward,
+                gamma=args.gamma,
+                combat_potential_weight=args.combat_potential_weight,
             )
         ])
 
@@ -257,6 +564,8 @@ def train(args):
             args.reward_shaping,
             floor_reward,
             act_reward,
+            gamma=args.gamma,
+            combat_potential_weight=args.combat_potential_weight,
         )
     ])
 
@@ -298,6 +607,8 @@ def train(args):
         reward_shaping=args.reward_shaping,
         floor_progression_reward=floor_reward,
         act_completion_reward=act_reward,
+        gamma=args.gamma,
+        combat_potential_weight=args.combat_potential_weight,
         best_model_save_path=str(best_model_staging_dir),
         log_path=str(output_dir / "eval_logs"),
         eval_freq=max(args.eval_freq // args.n_envs, 1),
@@ -315,6 +626,9 @@ def train(args):
         reset_num_timesteps=not bool(args.resume_from),
     )
     elapsed = time.perf_counter() - start
+    reward_history_path = output_dir / "training_card_rewards.json"
+    eval_callback.save_item_reward_history(reward_history_path)
+    print(f"Training item rewards saved to: {reward_history_path}")
 
     # Save final model
     final_path = output_dir / f"final_model_{reward_tag}"
@@ -328,7 +642,6 @@ def train(args):
     if best_model_staging_path.is_file():
         best_model_dir.mkdir(exist_ok=True)
         best_model_staging_path.replace(best_model_path)
-        best_model_staging_dir.rmdir()
         print(f"Best model saved to: {best_model_path}")
     else:
         print("No best model checkpoint was saved during training.")
@@ -343,6 +656,13 @@ def train(args):
         floor_progression_reward=floor_reward,
         act_completion_reward=act_reward,
         output_path=output_dir / "final_evaluation.json",
+        card_memory=eval_callback.card_memory,
+        relic_memory=eval_callback.relic_memory,
+        event_memory=eval_callback.event_memory,
+        rest_site_memory=eval_callback.rest_site_memory,
+        card_upgrade_memory=eval_callback.card_upgrade_memory,
+        gamma=args.gamma,
+        combat_potential_weight=args.combat_potential_weight,
     )
 
     train_env.close()
@@ -357,6 +677,13 @@ def evaluate(
     floor_progression_reward: float | None = None,
     act_completion_reward: float | None = None,
     output_path: Path | None = None,
+    card_memory: dict[str, float] | None = None,
+    card_upgrade_memory: dict[str, float] | None = None,
+    relic_memory: dict[str, float] | None = None,
+    event_memory: dict[tuple[str, str], float] | None = None,
+    rest_site_memory: dict[str, float] | None = None,
+    gamma: float = 0.995,
+    combat_potential_weight: float = 0.1,
 ) -> dict[str, Any]:
     """Evaluate a trained model on the full-run environment."""
     if n_episodes < 1:
@@ -379,7 +706,14 @@ def evaluate(
             reward_shaping=reward_shaping,
             floor_progression_reward=floor_reward,
             act_completion_reward=act_reward,
+            gamma=gamma,
+            combat_potential_weight=combat_potential_weight,
             max_steps=MAX_EPISODE_STEPS,
+            card_memory=card_memory,
+            card_upgrade_memory=card_upgrade_memory,
+            relic_memory=relic_memory,
+            event_memory=event_memory,
+            rest_site_memory=rest_site_memory,
         ),
         mask_fn,
     )
@@ -408,6 +742,10 @@ def evaluate(
         episode_decks.append({
             "episode": ep + 1,
             "cards": info["final_deck"],
+            "relics": info["final_relics"],
+            "event_picks": info["event_option_picks"],
+            "rest_site_decisions": info["rest_site_decisions"],
+            "max_hp": int(info["max_hp"]),
         })
         total_rewards.append(ep_reward)
         episode_lengths.append(steps)
@@ -435,6 +773,10 @@ def evaluate(
         "reward_shaping": reward_shaping,
         "floor_progression_reward": floor_reward if reward_shaping else None,
         "act_completion_reward": act_reward if reward_shaping else None,
+        "gamma": gamma,
+        "combat_potential_weight": (
+            combat_potential_weight if reward_shaping else None
+        ),
         "win_rate": win_rate,
         "act_2_reach_rate": act_2_reach_rate,
         "act_3_reach_rate": act_3_reach_rate,
@@ -474,6 +816,8 @@ def random_baseline(
     reward_shaping: bool = True,
     floor_progression_reward: float | None = None,
     act_completion_reward: float | None = None,
+    gamma: float = 0.995,
+    combat_potential_weight: float = 0.1,
 ):
     """Run a random-action baseline for comparison."""
     from sts2_env.gym_env.run_env import STS2RunEnv
@@ -488,6 +832,8 @@ def random_baseline(
         reward_shaping=reward_shaping,
         floor_progression_reward=floor_reward,
         act_completion_reward=act_reward,
+        gamma=gamma,
+        combat_potential_weight=combat_potential_weight,
         max_steps=MAX_EPISODE_STEPS,
     )
     rng = np.random.RandomState(42)
@@ -563,11 +909,11 @@ def main():
     )
     parser.add_argument(
         "--reward-shaping", action="store_true", default=True,
-        help="Add per-floor and per-act rewards (default: True)",
+        help="Add floor, act, and combat-potential shaping (default: True)",
     )
     parser.add_argument(
         "--no-reward-shaping", action="store_false", dest="reward_shaping",
-        help="Disable reward shaping (sparse only)",
+        help="Disable floor, act, and combat-potential shaping",
     )
     parser.add_argument(
         "--floor-progression-reward",
@@ -580,6 +926,12 @@ def main():
         type=float,
         default=None,
         help="Reward per completed act (default: environment setting)",
+    )
+    parser.add_argument(
+        "--combat-potential-weight",
+        type=float,
+        default=0.1,
+        help="Scale for bounded combat-progress and health shaping (default: 0.1)",
     )
     parser.add_argument(
         "--eval-freq", type=int, default=20_000,
@@ -614,6 +966,8 @@ def main():
             reward_shaping=args.reward_shaping,
             floor_progression_reward=args.floor_progression_reward,
             act_completion_reward=args.act_completion_reward,
+            gamma=args.gamma,
+            combat_potential_weight=args.combat_potential_weight,
         )
     else:
         # Print random baseline first for reference
@@ -624,6 +978,8 @@ def main():
             reward_shaping=args.reward_shaping,
             floor_progression_reward=args.floor_progression_reward,
             act_completion_reward=args.act_completion_reward,
+            gamma=args.gamma,
+            combat_potential_weight=args.combat_potential_weight,
         )
         print()
         train(args)

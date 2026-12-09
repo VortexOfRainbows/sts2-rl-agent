@@ -13,8 +13,14 @@ from scripts.train_full_run import (
 
 
 def test_reward_tag_includes_active_shaping_scale():
-    assert get_reward_tag(True) == "reward_shaped_floor_0p02_act_0p1"
-    assert get_reward_tag(True, 0.03, 0.5) == "reward_shaped_floor_0p03_act_0p5"
+    assert (
+        get_reward_tag(True)
+        == "reward_shaped_floor_0p02_act_0p1_combat_0p1_gamma_0p995"
+    )
+    assert (
+        get_reward_tag(True, 0.03, 0.5, 0.2, 0.9)
+        == "reward_shaped_floor_0p03_act_0p5_combat_0p2_gamma_0p9"
+    )
     assert get_reward_tag(False) == "sparse_reward"
 
 
@@ -90,15 +96,519 @@ def test_floor_eval_callback_saves_floors_for_each_checkpoint(tmp_path):
         assert bool(evaluations["reward_shaping"])
         assert float(evaluations["floor_progression_reward"]) == 0.02
         assert float(evaluations["act_completion_reward"]) == 0.1
+        assert float(evaluations["gamma"]) == 0.995
+        assert float(evaluations["combat_potential_weight"]) == 0.1
+
+
+def test_floor_eval_callback_remembers_cards_by_average_floors(tmp_path):
+    class MemoryEnv:
+        def __init__(self):
+            self.memories = []
+
+        def env_method(self, method_name, memory):
+            assert method_name in {
+                "set_card_memory",
+                "set_card_upgrade_memory",
+                "set_relic_memory",
+                "set_event_memory",
+                "set_rest_site_memory",
+            }
+            self.memories.append((method_name, memory))
+
+    callback = _make_floor_eval_callback(
+        FakeEvalCallback,
+        eval_env=None,
+        log_path=None,
+        eval_freq=100,
+        n_eval_episodes=1,
+    )
+    callback.training_env = MemoryEnv()
+    callback.eval_env = MemoryEnv()
+    callback.n_calls = 1
+    callback.locals = {
+        "dones": np.array([True, True]),
+        "infos": [
+            {
+                "floor": 10,
+                "max_hp": 78,
+                "final_deck": [
+                    {
+                        "card_id": "CARD_A",
+                        "upgraded": True,
+                        "enchantments": {"Sharp": 1},
+                    },
+                    {
+                        "card_id": "CARD_A",
+                        "upgraded": False,
+                        "enchantments": {},
+                    },
+                ],
+                "final_relics": ["RELIC_A"],
+                "is_success": False,
+                "card_reward_picks": [
+                    {"card_id": "CARD_A", "bonus_reward": 0.02}
+                ],
+                "card_reward_decisions": [
+                    {
+                        "floor": 10,
+                        "offered_cards": [
+                            {
+                                "card_id": "CARD_A",
+                                "rarity": "COMMON",
+                                "upgraded": False,
+                                "enchantments": {},
+                            }
+                        ],
+                        "decision": "pick",
+                        "selected_card_id": "CARD_A",
+                        "selected_card_index": 0,
+                        "bonus_reward": 0.02,
+                    }
+                ],
+                "card_upgrade_picks": [],
+                "relic_reward_picks": [
+                    {"relic_id": "RELIC_A", "bonus_reward": 0.01}
+                ],
+                "event_option_picks": [
+                    {
+                        "event_id": "DOLL_ROOM",
+                        "option_id": "examine",
+                        "label": "Examine",
+                        "bonus_reward": 0.0,
+                    }
+                ],
+                "rest_site_decisions": [
+                    {
+                        "option_id": "HEAL",
+                        "label": "Rest",
+                        "upgraded_card_ids": [],
+                        "hp_healed": 12,
+                        "hp_before": 60,
+                        "max_hp_before": 80,
+                        "hp_threshold_preferred_options": ["SMITH"],
+                        "hp_threshold_preferred_option": "SMITH",
+                        "hp_preference_bonus": 0.0,
+                        "bonus_reward": 0.0,
+                    }
+                ],
+                "episode_reward_components": {"combat_potential": 0.0},
+            },
+            {
+                "floor": 20,
+                "max_hp": 83,
+                "final_deck": [
+                    {
+                        "card_id": "CARD_A",
+                        "upgraded": False,
+                        "enchantments": {},
+                    },
+                    {
+                        "card_id": "CARD_B",
+                        "upgraded": False,
+                        "enchantments": {},
+                    },
+                ],
+                "final_relics": ["RELIC_A", "RELIC_B"],
+                "is_success": True,
+                "card_reward_picks": [
+                    {"card_id": "CARD_B", "bonus_reward": 0.04}
+                ],
+                "card_reward_decisions": [
+                    {
+                        "floor": 20,
+                        "offered_cards": [
+                            {
+                                "card_id": "CARD_B",
+                                "rarity": "RARE",
+                                "upgraded": False,
+                                "enchantments": {},
+                            }
+                        ],
+                        "decision": "pick",
+                        "selected_card_id": "CARD_B",
+                        "selected_card_index": 0,
+                        "bonus_reward": 0.04,
+                    },
+                    {
+                        "floor": 20,
+                        "offered_cards": [
+                            {
+                                "card_id": "CARD_C",
+                                "rarity": "COMMON",
+                                "upgraded": False,
+                                "enchantments": {},
+                            }
+                        ],
+                        "decision": "skip",
+                        "selected_card_id": None,
+                        "selected_card_index": None,
+                        "bonus_reward": 0.0,
+                    },
+                ],
+                "card_upgrade_picks": [
+                    {
+                        "floor": 20,
+                        "card_id": "CARD_A",
+                        "bonus_reward": 0.0,
+                    }
+                ],
+                "relic_reward_picks": [
+                    {"relic_id": "RELIC_B", "bonus_reward": 0.03}
+                ],
+                "event_option_picks": [
+                    {
+                        "event_id": "DOLL_ROOM",
+                        "option_id": "examine",
+                        "label": "Examine",
+                        "bonus_reward": 0.02,
+                    },
+                    {
+                        "event_id": "ANOTHER_EVENT",
+                        "option_id": "examine",
+                        "label": "Examine",
+                        "bonus_reward": 0.0,
+                    },
+                ],
+                "rest_site_decisions": [
+                    {
+                        "option_id": "SMITH",
+                        "label": "Smith",
+                        "upgraded_card_ids": ["CARD_A"],
+                        "upgraded_cards": [
+                            {
+                                "card_id": "CARD_A",
+                                "instance_id": 1,
+                                "upgraded": True,
+                                "enchantments": {},
+                            }
+                        ],
+                        "bonus_reward": 0.02,
+                    }
+                ],
+                "episode_reward_components": {"combat_potential": 0.0},
+            },
+        ],
+    }
+
+    assert callback._on_step()
+
+    assert callback.card_memory == {"CARD_A": 15.0, "CARD_B": 20.0}
+    assert callback.card_upgrade_memory == {"CARD_A": 20.0}
+    assert callback.relic_memory == {"RELIC_A": 15.0, "RELIC_B": 20.0}
+    assert callback.event_memory == {
+        ("DOLL_ROOM", "examine"): 15.0,
+        ("ANOTHER_EVENT", "examine"): 20.0,
+    }
+    assert callback.rest_site_memory == {"HEAL": 10.0, "SMITH": 20.0}
+    expected_memories = [
+        ("set_card_memory", callback.card_memory),
+        ("set_card_upgrade_memory", callback.card_upgrade_memory),
+        ("set_relic_memory", callback.relic_memory),
+        ("set_event_memory", callback.event_memory),
+        ("set_rest_site_memory", callback.rest_site_memory),
+    ]
+    assert callback.training_env.memories == expected_memories
+    assert callback.eval_env.memories == expected_memories
+    output_path = tmp_path / "training_card_rewards.json"
+    callback.save_item_reward_history(output_path)
+    report = json.loads(output_path.read_text(encoding="utf-8"))
+    assert report["training_episodes"] == [
+        {
+            "episode": 1,
+            "worker": 0,
+            "floors_reached": 10,
+            "is_success": False,
+            "final_deck": [
+                {
+                    "card_id": "CARD_A",
+                    "upgraded": True,
+                    "enchantments": {"Sharp": 1},
+                },
+                {
+                    "card_id": "CARD_A",
+                    "upgraded": False,
+                    "enchantments": {},
+                },
+            ],
+            "final_relics": ["RELIC_A"],
+            "max_hp": 78,
+            "card_picks": [
+                {"card_id": "CARD_A", "bonus_reward": 0.02}
+            ],
+            "card_reward_decisions": [
+                {
+                    "floor": 10,
+                    "offered_cards": [
+                        {
+                            "card_id": "CARD_A",
+                            "rarity": "COMMON",
+                            "upgraded": False,
+                            "enchantments": {},
+                        }
+                    ],
+                    "decision": "pick",
+                    "selected_card_id": "CARD_A",
+                    "selected_card_index": 0,
+                    "bonus_reward": 0.02,
+                }
+            ],
+            "card_upgrade_picks": [],
+            "relic_picks": [
+                {"relic_id": "RELIC_A", "bonus_reward": 0.01}
+            ],
+            "event_picks": [
+                {
+                    "event_id": "DOLL_ROOM",
+                    "option_id": "examine",
+                    "label": "Examine",
+                    "bonus_reward": 0.0,
+                }
+            ],
+            "rest_site_decisions": [
+                {
+                    "option_id": "HEAL",
+                    "label": "Rest",
+                    "upgraded_card_ids": [],
+                    "hp_healed": 12,
+                    "hp_before": 60,
+                    "max_hp_before": 80,
+                    "hp_threshold_preferred_options": ["SMITH"],
+                    "hp_threshold_preferred_option": "SMITH",
+                    "hp_preference_bonus": 0.0,
+                    "bonus_reward": 0.0,
+                }
+            ],
+            "reward_components": {"combat_potential": 0.0},
+        },
+        {
+            "episode": 2,
+            "worker": 1,
+            "floors_reached": 20,
+            "is_success": True,
+            "final_deck": [
+                {
+                    "card_id": "CARD_A",
+                    "upgraded": False,
+                    "enchantments": {},
+                },
+                {
+                    "card_id": "CARD_B",
+                    "upgraded": False,
+                    "enchantments": {},
+                },
+            ],
+            "final_relics": ["RELIC_A", "RELIC_B"],
+            "max_hp": 83,
+            "card_picks": [
+                {"card_id": "CARD_B", "bonus_reward": 0.04}
+            ],
+            "card_reward_decisions": [
+                {
+                    "floor": 20,
+                    "offered_cards": [
+                        {
+                            "card_id": "CARD_B",
+                            "rarity": "RARE",
+                            "upgraded": False,
+                            "enchantments": {},
+                        }
+                    ],
+                    "decision": "pick",
+                    "selected_card_id": "CARD_B",
+                    "selected_card_index": 0,
+                    "bonus_reward": 0.04,
+                },
+                {
+                    "floor": 20,
+                    "offered_cards": [
+                        {
+                            "card_id": "CARD_C",
+                            "rarity": "COMMON",
+                            "upgraded": False,
+                            "enchantments": {},
+                        }
+                    ],
+                    "decision": "skip",
+                    "selected_card_id": None,
+                    "selected_card_index": None,
+                    "bonus_reward": 0.0,
+                },
+            ],
+            "card_upgrade_picks": [
+                {
+                    "floor": 20,
+                    "card_id": "CARD_A",
+                    "bonus_reward": 0.0,
+                }
+            ],
+            "relic_picks": [
+                {"relic_id": "RELIC_B", "bonus_reward": 0.03}
+            ],
+            "event_picks": [
+                {
+                    "event_id": "DOLL_ROOM",
+                    "option_id": "examine",
+                    "label": "Examine",
+                    "bonus_reward": 0.02,
+                },
+                {
+                    "event_id": "ANOTHER_EVENT",
+                    "option_id": "examine",
+                    "label": "Examine",
+                    "bonus_reward": 0.0,
+                },
+            ],
+            "rest_site_decisions": [
+                {
+                    "option_id": "SMITH",
+                    "label": "Smith",
+                    "upgraded_card_ids": ["CARD_A"],
+                    "upgraded_cards": [
+                        {
+                            "card_id": "CARD_A",
+                            "instance_id": 1,
+                            "upgraded": True,
+                            "enchantments": {},
+                        }
+                    ],
+                    "bonus_reward": 0.02,
+                }
+            ],
+            "reward_components": {"combat_potential": 0.0},
+        },
+    ]
+    final_card_memory = report["final_card_memory"]
+    assert [
+        {key: value for key, value in card.items() if key != "final_pick_bonus"}
+        for card in final_card_memory
+    ] == [
+        {
+            "card_id": "CARD_A",
+            "runs_in_final_inventory": 2,
+            "average_floors": 15.0,
+        },
+        {
+            "card_id": "CARD_B",
+            "runs_in_final_inventory": 1,
+            "average_floors": 20.0,
+        },
+    ]
+    np.testing.assert_allclose(
+        [card["final_pick_bonus"] for card in final_card_memory],
+        [0.03, 0.04],
+    )
+    final_relic_memory = report["final_relic_memory"]
+    assert [
+        {key: value for key, value in relic.items() if key != "final_pick_bonus"}
+        for relic in final_relic_memory
+    ] == [
+        {
+            "relic_id": "RELIC_A",
+            "runs_in_final_inventory": 2,
+            "average_floors": 15.0,
+        },
+        {
+            "relic_id": "RELIC_B",
+            "runs_in_final_inventory": 1,
+            "average_floors": 20.0,
+        },
+    ]
+    np.testing.assert_allclose(
+        [relic["final_pick_bonus"] for relic in final_relic_memory],
+        [0.03, 0.04],
+    )
+    final_event_memory = report["final_event_memory"]
+    assert [
+        {
+            key: value
+            for key, value in option.items()
+            if key != "final_pick_bonus"
+        }
+        for option in final_event_memory
+    ] == [
+        {
+            "event_id": "ANOTHER_EVENT",
+            "option_id": "examine",
+            "runs_with_option": 1,
+            "average_floors": 20.0,
+        },
+        {
+            "event_id": "DOLL_ROOM",
+            "option_id": "examine",
+            "runs_with_option": 2,
+            "average_floors": 15.0,
+        },
+    ]
+    np.testing.assert_allclose(
+        [option["final_pick_bonus"] for option in final_event_memory],
+        [0.04, 0.03],
+    )
+    final_rest_site_memory = report["final_rest_site_memory"]
+    assert [
+        {
+            key: value
+            for key, value in option.items()
+            if key != "final_pick_bonus"
+        }
+        for option in final_rest_site_memory
+    ] == [
+        {
+            "option_id": "HEAL",
+            "runs_with_option": 1,
+            "average_floors": 10.0,
+        },
+        {
+            "option_id": "SMITH",
+            "runs_with_option": 1,
+            "average_floors": 20.0,
+        },
+    ]
+    np.testing.assert_allclose(
+        [option["final_pick_bonus"] for option in final_rest_site_memory],
+        [0.02, 0.04],
+    )
+    final_card_upgrade_memory = report["final_card_upgrade_memory"]
+    assert [
+        {key: value for key, value in card.items() if key != "final_upgrade_bonus"}
+        for card in final_card_upgrade_memory
+    ] == [
+        {
+            "card_id": "CARD_A",
+            "runs_upgraded": 1,
+            "average_floors": 20.0,
+        }
+    ]
+    np.testing.assert_allclose(
+        [card["final_upgrade_bonus"] for card in final_card_upgrade_memory],
+        [0.04],
+    )
 
 
 def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
+    captured_card_memories = []
+    captured_card_upgrade_memories = []
+    captured_relic_memories = []
+    captured_event_memories = []
+    captured_rest_site_memories = []
+
     class FakeRunEnv:
         def __init__(self, **kwargs):
             assert kwargs["reward_shaping"] is True
             assert kwargs["floor_progression_reward"] == 0.03
             assert kwargs["act_completion_reward"] == 0.5
             assert kwargs["max_steps"] == MAX_EPISODE_STEPS
+            assert kwargs["gamma"] == 0.995
+            assert kwargs["combat_potential_weight"] == 0.1
+            self.card_memory = kwargs["card_memory"]
+            captured_card_memories.append(self.card_memory)
+            self.card_upgrade_memory = kwargs["card_upgrade_memory"]
+            captured_card_upgrade_memories.append(self.card_upgrade_memory)
+            self.relic_memory = kwargs["relic_memory"]
+            captured_relic_memories.append(self.relic_memory)
+            self.event_memory = kwargs["event_memory"]
+            captured_event_memories.append(self.event_memory)
+            self.rest_site_memory = kwargs["rest_site_memory"]
+            captured_rest_site_memories.append(self.rest_site_memory)
             self.episode = -1
             self.act_indices = [1, 2]
             self.rewards = [0.1, 1.1]
@@ -124,11 +634,29 @@ def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
                 False,
                 {
                     "is_success": self.successes[self.episode],
+                    "max_hp": 80 + self.episode,
                     "final_deck": [
                         {
                             "card_id": f"CARD_{self.episode}",
-                            "upgraded": False,
+                            "upgraded": self.episode == 1,
                             "enchantments": {},
+                        }
+                    ],
+                    "final_relics": [f"RELIC_{self.episode}"],
+                    "event_option_picks": [
+                        {
+                            "event_id": f"EVENT_{self.episode}",
+                            "option_id": f"OPTION_{self.episode}",
+                            "label": f"Option {self.episode}",
+                            "bonus_reward": 0.0,
+                        }
+                    ],
+                    "rest_site_decisions": [
+                        {
+                            "option_id": "SMITH",
+                            "label": "Smith",
+                            "upgraded_card_ids": [f"CARD_{self.episode}"],
+                            "bonus_reward": 0.0,
                         }
                     ],
                 },
@@ -161,6 +689,11 @@ def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "sts2_env.gym_env.run_env", run_env)
 
     output_path = tmp_path / "final_evaluation.json"
+    card_memory = {"CARD_A": 15.0}
+    card_upgrade_memory = {"CARD_A": 20.0}
+    relic_memory = {"RELIC_A": 10.0}
+    event_memory = {("DOLL_ROOM", "examine"): 12.0}
+    rest_site_memory = {"HEAL": 20.0}
     metrics = evaluate(
         FakeModel(),
         act_count=3,
@@ -168,12 +701,24 @@ def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
         floor_progression_reward=0.03,
         act_completion_reward=0.5,
         output_path=output_path,
+        card_memory=card_memory,
+        card_upgrade_memory=card_upgrade_memory,
+        relic_memory=relic_memory,
+        event_memory=event_memory,
+        rest_site_memory=rest_site_memory,
     )
 
+    assert captured_card_memories == [card_memory]
+    assert captured_card_upgrade_memories == [card_upgrade_memory]
+    assert captured_relic_memories == [relic_memory]
+    assert captured_event_memories == [event_memory]
+    assert captured_rest_site_memories == [rest_site_memory]
     assert metrics["win_rate"] == 0.5
     assert metrics["reward_shaping"] is True
     assert metrics["floor_progression_reward"] == 0.03
     assert metrics["act_completion_reward"] == 0.5
+    assert metrics["gamma"] == 0.995
+    assert metrics["combat_potential_weight"] == 0.1
     assert np.isclose(metrics["mean_reward"], 0.6)
     assert metrics["act_2_reach_rate"] == 1.0
     assert metrics["act_3_reach_rate"] == 0.5
@@ -185,11 +730,47 @@ def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
             "cards": [
                 {"card_id": "CARD_0", "upgraded": False, "enchantments": {}}
             ],
+            "relics": ["RELIC_0"],
+            "event_picks": [
+                {
+                    "event_id": "EVENT_0",
+                    "option_id": "OPTION_0",
+                    "label": "Option 0",
+                    "bonus_reward": 0.0,
+                }
+            ],
+            "rest_site_decisions": [
+                {
+                    "option_id": "SMITH",
+                    "label": "Smith",
+                    "upgraded_card_ids": ["CARD_0"],
+                    "bonus_reward": 0.0,
+                }
+            ],
+            "max_hp": 80,
         },
         {
             "episode": 2,
             "cards": [
-                {"card_id": "CARD_1", "upgraded": False, "enchantments": {}}
+                {"card_id": "CARD_1", "upgraded": True, "enchantments": {}}
             ],
+            "relics": ["RELIC_1"],
+            "event_picks": [
+                {
+                    "event_id": "EVENT_1",
+                    "option_id": "OPTION_1",
+                    "label": "Option 1",
+                    "bonus_reward": 0.0,
+                }
+            ],
+            "rest_site_decisions": [
+                {
+                    "option_id": "SMITH",
+                    "label": "Smith",
+                    "upgraded_card_ids": ["CARD_1"],
+                    "bonus_reward": 0.0,
+                }
+            ],
+            "max_hp": 81,
         },
     ]

@@ -1,5 +1,7 @@
 """Regression tests for run-level deck choice handling in RunManager."""
 
+import pytest
+
 from sts2_env.cards.factory import create_card
 from sts2_env.cards.silent import make_backstab
 from sts2_env.cards.status import make_debt
@@ -439,24 +441,30 @@ def test_treasure_large_capsule_auto_applies_random_relics_and_added_cards():
     assert _basic_card_tag_count(mgr.run_state.player.deck, CardTag.DEFEND) == starting_defends + 1
 
 
-def test_treasure_relic_with_random_upgrade_effect_returns_to_map_without_choice():
+@pytest.mark.parametrize(
+    ("relic_id", "card_type"),
+    [
+        ("WAR_PAINT", CardType.SKILL),
+        ("WHETSTONE", CardType.ATTACK),
+    ],
+)
+def test_treasure_relic_random_upgrades_apply_immediately(relic_id, card_type):
     mgr = RunManager(seed=815, character_id="Ironclad")
     mgr._phase = RunManager.PHASE_TREASURE
     mgr._current_reward = RelicReward(
         mgr.run_state.player.player_id,
-        relic_id="WAR_PAINT",
+        relic_id=relic_id,
         rarity=RelicRarity.COMMON,
     )
 
     result = mgr._do_treasure_collect()
 
-    assert result["phase"] == RunManager.PHASE_CARD_REWARD
-    assert mgr.run_state.pending_choice is not None
-    mgr.take_action({"action": "choose", "index": 0})
-    mgr.take_action({"action": "choose", "index": 1})
-    final = mgr.take_action({"action": "confirm_choice"})
-    assert final["phase"] == RunManager.PHASE_MAP_CHOICE
-    assert len([card for card in mgr.run_state.player.deck if card.upgraded and card.card_type.name == "SKILL"]) >= 2
+    assert result["phase"] == RunManager.PHASE_MAP_CHOICE
+    assert mgr.run_state.pending_choice is None
+    assert sum(
+        card.upgraded and card.card_type == card_type
+        for card in mgr.run_state.player.deck
+    ) == 2
 
 
 def test_war_hammer_upgrades_random_cards_after_elite_victory():

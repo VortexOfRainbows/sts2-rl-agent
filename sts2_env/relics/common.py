@@ -531,9 +531,6 @@ class WarPaint(RelicInstance):
     CARDS = 2
 
     def after_obtained(self, owner: Creature) -> None:
-        if getattr(owner.run_state, "defer_followup_rewards", False):
-            owner.offer_upgrade_cards_reward(self.CARDS, cards=owner.upgradable_deck_cards(CardType.SKILL))
-            return
         owner.upgrade_random_cards(CardType.SKILL, self.CARDS, rng=owner.run_state.rng.niche)
 
 
@@ -547,9 +544,6 @@ class Whetstone(RelicInstance):
     CARDS = 2
 
     def after_obtained(self, owner: Creature) -> None:
-        if getattr(owner.run_state, "defer_followup_rewards", False):
-            owner.offer_upgrade_cards_reward(self.CARDS, cards=owner.upgradable_deck_cards(CardType.ATTACK))
-            return
         owner.upgrade_random_cards(CardType.ATTACK, self.CARDS, rng=owner.run_state.rng.niche)
 
 

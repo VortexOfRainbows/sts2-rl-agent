@@ -101,7 +101,59 @@ python scripts/train_full_run.py \
 - **Episodes are longer:** A full Act 1 run takes hundreds of steps.
 - **Gamma is higher:** 0.995 (default) vs 0.99, because long-term planning matters more.
 - **Entropy coefficient is higher:** 0.02 to encourage exploring different paths.
-- **Reward shaping is configurable:** `--floor-progression-reward` and `--act-completion-reward` set bonuses per floor and completed act (defaults: +0.02 and +0.1); the terminal component remains +1 for a win and -1 for a loss.
+- **Reward shaping is configurable:** `--floor-progression-reward` and `--act-completion-reward` set bonuses per floor and completed act (defaults: +0.02 and +0.1). Combat also uses bounded potential-based shaping, scaled by `--combat-potential-weight` (default: 0.1) and discounted with the same `--gamma` as PPO. The terminal component remains +1 for a win and -1 for a loss.
+
+The combat potential is the weighted sum of the fraction of enemy health removed
+and the players' remaining health fraction. Its per-step reward is
+`gamma * potential(next_state) - potential(state)`; it is zero outside combat,
+and terminal states use zero potential. This provides feedback for damaging
+enemies and preserving health without replacing the run's win/loss objective.
+Per-step reward components and their episode totals are included in training
+environment info and in each `training_episodes` entry in
+`training_card_rewards.json`.
+
+Cards and relics use short-term cross-episode memory during training: each completed
+run contributes one floor count per distinct card and relic in its final inventory.
+Event options are remembered by event ID and option ID, using the floor count of each
+run in which that option was selected. Picking a card, obtaining a relic, or choosing
+an event or rest-site option with prior history adds a bonus of up to +0.1, scaled
+by its average floors reached and normalized by 50. Rest-site history is keyed by
+option ID, and Smith decisions also record the card upgraded. Upgraded card IDs have
+their own memory: upgrading a card with prior history adds an additional bonus of
+up to +0.1, scaled by the average floors reached in runs where that card was upgraded.
+Rest-site decisions record actual HP restored in `hp_healed`; Smith upgrades include
+the selected card ID, instance ID, upgrade state, upgrade-effect profile, and
+enchantments in `upgraded_cards`.
+The policy receives a soft +0.1 rest-site preference reward for any offered option
+other than Heal when above 50% of max HP, and for Heal at or below 50%. All options
+remain available; the report records the HP, preferred options, and preference bonus
+for each rest-site decision.
+While choosing a Smith upgrade, each of the 114 card-choice slots exposes its
+remembered score, a 10-bit card identity, and an 11-feature profile describing
+whether it can be upgraded, a bounded upgrade-impact estimate, and changes to
+damage, block, costs, effect variables, keywords, and tags. Choosing a successfully
+upgraded card adds a +0.01 bonus plus up to +0.05 based on the impact estimate,
+in addition to its historical card-specific bonus. The impact estimate is a
+bounded shaping heuristic, not a substitute for run outcomes. Training workers
+and checkpoint evaluation share the historical memory; it starts empty in each
+training process and is not saved with the model.
+Four observation features expose the learned floor score for the currently offered
+event options, aligned with their action slots, so the policy can compare remembered
+options before choosing.
+Five more observation features expose remembered scores for currently offered
+rest-site options.
+After training, `training_card_rewards.json` records each episode's card/relic/event
+picks, card upgrades, and rest-site decisions, the bonus actually applied to each,
+the final deck with upgrade/enchantment details, final relics, max HP, and the final
+floor/win outcome.
+`card_reward_decisions` also records each card offer's card IDs and metadata, plus
+whether it was picked, skipped, or rerolled. The `final_card_memory`,
+`final_card_upgrade_memory`, `final_relic_memory`, `final_event_memory`, and
+`final_rest_site_memory` sections summarize the end-of-training scores and
+corresponding bonuses.
+The event-option, rest-site, and Smith card-upgrade observation features change the run
+observation shape; checkpoints created before these changes cannot be resumed with the
+updated environment.
 
 ### Act Count
 
@@ -117,13 +169,14 @@ Start with `--act-count 1` and increase after the agent achieves >70% win rate.
 To try stronger Act 1 progress shaping, use
 `--act-count 1 --floor-progression-reward 0.03 --act-completion-reward 0.5`.
 The final 100-episode evaluation uses the same reward-shaping setting as training and
-is saved to `final_evaluation.json`, including each episode's final deck (`card_id`,
-upgrade state, and enchantments). The run environment also returns this list as
-`info["final_deck"]` on the terminal step. Evaluation logs also record win and Act 2/3 reach
+is saved to `final_evaluation.json`. Each episode entry records its final deck
+(`card_id`, upgrade state, and enchantments), relics, chosen event and rest-site
+options, and max HP. The run environment also returns the final deck, relics, and
+max HP in terminal-step info. Evaluation logs also record win and Act 2/3 reach
 rates at each checkpoint; act reach rates are available only when the run includes
 those acts. Saved model filenames include the shaping scale, for example
-`best_model_reward_shaped_floor_0p02_act_0p1.zip` and
-`final_model_reward_shaped_floor_0p02_act_0p1.zip`; unshaped models use
+`best_model_reward_shaped_floor_0p02_act_0p1_combat_0p1_gamma_0p995.zip` and
+`final_model_reward_shaped_floor_0p02_act_0p1_combat_0p1_gamma_0p995.zip`; unshaped models use
 the `sparse_reward` suffix. Checkpoint evaluation uses action masks and deterministic
 actions, matching final evaluation. Full-run training and evaluation episodes have a
 4,000-step limit.

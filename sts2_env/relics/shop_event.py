@@ -862,11 +862,12 @@ class AlchemicalCoffer(RelicInstance):
         return True
 
     def _add_potion_to_slot(self, owner: Creature, potion: object, slot: int) -> bool:
-        combat = getattr(owner, "combat_state", None)
+        combat, combat_owner = _active_combat_creature(owner)
+        effect_owner = combat_owner or owner
         if combat is not None:
             from sts2_env.core.hooks import fire_after_potion_procured
 
-            state = combat.combat_player_state_for(owner)
+            state = combat.combat_player_state_for(effect_owner)
             if state is None or slot >= state.max_potion_slots:
                 return False
             while len(state.potions) <= slot:
@@ -892,15 +893,16 @@ class AlchemicalCoffer(RelicInstance):
     def after_obtained(self, owner: Creature) -> None:
         from sts2_env.potions.base import create_potion, roll_random_potion_model
 
-        combat = getattr(owner, "combat_state", None)
+        combat, combat_owner = _active_combat_creature(owner)
+        effect_owner = combat_owner or owner
         if combat is not None:
-            state = combat.combat_player_state_for(owner)
+            state = combat.combat_player_state_for(effect_owner)
             if state is None:
                 return
             original_slot_count = state.max_potion_slots
         else:
             original_slot_count = owner.max_potion_slots
-        owner.gain_potion_slots(self.POTION_SLOTS)
+        effect_owner.gain_potion_slots(self.POTION_SLOTS)
         if combat is not None:
             rng = combat.combat_potion_generation_rng
             character_id = state.character_id
@@ -911,8 +913,12 @@ class AlchemicalCoffer(RelicInstance):
             model = roll_random_potion_model(rng, character_id=character_id, in_combat=False)
             if model is None:
                 continue
-            if self._can_procure_potion(owner, combat):
-                self._add_potion_to_slot(owner, create_potion(model.potion_id), original_slot_count + offset)
+            if self._can_procure_potion(effect_owner, combat):
+                self._add_potion_to_slot(
+                    effect_owner,
+                    create_potion(model.potion_id),
+                    original_slot_count + offset,
+                )
 
 
 @register_relic
@@ -4443,11 +4449,12 @@ class PhialHolster(RelicInstance):
     def after_obtained(self, owner: Creature) -> None:
         from sts2_env.potions.base import create_potion, roll_random_potion_model
 
-        combat = getattr(owner, "combat_state", None)
-        owner.gain_potion_slots(self.POTION_SLOTS)
+        combat, combat_owner = _active_combat_creature(owner)
+        effect_owner = combat_owner or owner
+        effect_owner.gain_potion_slots(self.POTION_SLOTS)
         if combat is not None:
-            state = combat.combat_player_state_for(owner)
-            character_id = state.character_id if state is not None else owner.character_id
+            state = combat.combat_player_state_for(effect_owner)
+            character_id = state.character_id if state is not None else effect_owner.character_id
             rng = combat.combat_potion_generation_rng
         else:
             character_id = owner.character_id
@@ -4456,10 +4463,10 @@ class PhialHolster(RelicInstance):
             model = roll_random_potion_model(rng, character_id=character_id, in_combat=False)
             if model is None:
                 continue
-            if not self._can_procure_potion(owner, combat):
+            if not self._can_procure_potion(effect_owner, combat):
                 continue
             potion = create_potion(model.potion_id)
-            self._add_potion_to_first_empty_slot(owner, potion, combat)
+            self._add_potion_to_first_empty_slot(effect_owner, potion, combat)
 
 
 @register_relic
