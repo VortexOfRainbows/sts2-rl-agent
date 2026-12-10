@@ -23,7 +23,6 @@ Thumbs.db
 
 # Training outputs
 output/
-*.zip
 *.pt
 *.pth
 tensorboard_logs/
