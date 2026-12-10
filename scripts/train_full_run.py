@@ -328,7 +328,8 @@ def _make_floor_eval_callback(
                 in self._rest_site_floor_totals.items()
             }
             for vector_env in (
-                getattr(self, "training_env", None)
+                getattr(self, "training_env", None),
+                getattr(self, "eval_env", None),
             ):
                 if vector_env is not None:
                     vector_env.env_method("set_card_memory", self.card_memory)
