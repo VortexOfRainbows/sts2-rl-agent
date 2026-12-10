@@ -653,7 +653,7 @@ class ConquerorPower(PowerInstance):
         from sts2_env.cards.status import is_sovereign_blade
 
         card_source = getattr(owner.combat_state, "active_card_source", None)
-        if not is_sovereign_blade(card_source):
+        if card_source is None or not is_sovereign_blade(card_source):
             return 1.0
         if target is not owner:
             return 1.0
