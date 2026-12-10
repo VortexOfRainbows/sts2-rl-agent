@@ -284,6 +284,7 @@ REWARD_WIN = 1.0
 REWARD_DEATH = -1.0
 FLOOR_PROGRESSION_REWARD = 0.02
 ACT_COMPLETION_REWARD = 0.1
+HP_DELTA_REWARD = 0.002
 ITEM_MEMORY_FLOOR_NORMALIZER = 50.0
 ITEM_MEMORY_PICK_REWARD = 0.1
 COMBAT_POTENTIAL_WEIGHT = 0.1
@@ -305,6 +306,7 @@ _REWARD_COMPONENTS = (
     "act_completion",
     "combat_potential",
     "terminal",
+    "hp_delta",
 )
 
 logger = logging.getLogger(__name__)
@@ -629,6 +631,10 @@ class STS2RunEnv(gymnasium.Env):
         )
         previous_floor = self._mgr.run_state.total_floor
         previous_act = self._mgr.run_state.current_act_index
+
+        player = self._mgr.run_state.player
+        previous_hp_ratio = player.current_hp / max(player.max_hp, 1)
+
         phase = self._mgr.phase
         actions = self._mgr.get_available_actions()
 
@@ -710,6 +716,13 @@ class STS2RunEnv(gymnasium.Env):
                 self.gamma * next_combat_potential
                 - previous_combat_potential
             )
+            new_player = self._mgr.run_state.player
+            new_hp_ratio = new_player.current_hp / max(new_player.max_hp, 1)
+            hp_delta = new_hp_ratio - previous_hp_ratio
+
+            # penalize loss only
+            if hp_delta < 0.0:
+                reward_components["hp_delta"] = hp_delta * HP_DELTA_REWARD
 
         if terminated:
             reward_components["terminal"] = (
