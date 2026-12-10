@@ -28,7 +28,7 @@ for the current game phase are unmasked:
 
 Observation space
 -----------------
-Flat ``float32`` vector of size ``RUN_OBS_SIZE`` (2739).
+Flat ``float32`` vector of size ``RUN_OBS_SIZE``.
 
 * Combat observation (202) -- reuses :func:`encode_observation`.
 * Run-level state (20):
@@ -49,6 +49,8 @@ Flat ``float32`` vector of size ``RUN_OBS_SIZE`` (2739).
   offered cards.
 * Smith upgrade profiles (114 x 11) -- upgrade availability, estimated impact,
   and normalized changes to card stats/effects, aligned with offered cards.
+* Item candidate features -- card and relic identities, card stats/effects,
+  rarity, and memory scores aligned with their action slots.
 
 Reward
 ------
@@ -84,7 +86,14 @@ from sts2_env.core.constants import (
     MAX_ENEMIES,
     MAX_HAND_SIZE,
 )
-from sts2_env.core.enums import CardId, CardRarity, CardTag, RoomType
+from sts2_env.core.enums import (
+    CardId,
+    CardRarity,
+    CardTag,
+    CardType,
+    RelicRarity,
+    RoomType,
+)
 from sts2_env.gym_env.action_space import (
     action_to_card_and_target,
     action_to_potion_and_target,
@@ -93,6 +102,8 @@ from sts2_env.gym_env.action_space import (
 )
 from sts2_env.gym_env.observation import OBS_SIZE as COMBAT_OBS_SIZE, encode_observation
 from sts2_env.core.rng import INT_MAX_EXCLUSIVE
+from sts2_env.relics.base import RelicId
+from sts2_env.relics.registry import create_relic_by_name
 from sts2_env.run.run_manager import RunManager
 
 @dataclass(frozen=True)
@@ -253,7 +264,7 @@ _CARD_UPGRADE_SLOT_FEATURES = (
 _CARD_UPGRADE_DETAIL_START = (
     _CARD_UPGRADE_MEMORY_START + _CARD_UPGRADE_MEMORY_FEATURES
 )
-RUN_OBS_SIZE = (
+_BASE_RUN_OBS_SIZE = (
     COMBAT_OBS_SIZE
     + _RUN_STATE_SIZE
     + _EVENT_MEMORY_FEATURES
@@ -261,6 +272,141 @@ RUN_OBS_SIZE = (
     + _CARD_UPGRADE_MEMORY_FEATURES
     + _CARD_UPGRADE_MEMORY_FEATURES * _CARD_UPGRADE_SLOT_FEATURES
 )
+_CARD_CANDIDATE_COUNT = (
+    _LAYOUT.card_reward_size - 1 + _LAYOUT.card_reward_extra_size
+)
+_SINGLE_RELIC_CANDIDATE_SLOT = _CARD_CANDIDATE_COUNT
+_BOSS_RELIC_CANDIDATE_START = _SINGLE_RELIC_CANDIDATE_SLOT + 1
+_SHOP_CANDIDATE_START = _BOSS_RELIC_CANDIDATE_START + _LAYOUT.boss_relic_size
+_EVENT_CANDIDATE_START = _SHOP_CANDIDATE_START + _LAYOUT.shop_size - 1
+ITEM_CANDIDATE_COUNT = _EVENT_CANDIDATE_START + _LAYOUT.event_size
+ITEM_CANDIDATE_START = _BASE_RUN_OBS_SIZE
+
+ITEM_KIND_FEATURES = 2
+_CARD_TYPE_FEATURES = len(CardType)
+_CARD_RARITY_FEATURES = len(CardRarity)
+_RELIC_RARITY_FEATURES = len(RelicRarity)
+_ITEM_NUMERIC_FEATURE_NAMES = (
+    "cost",
+    "star_cost",
+    "damage",
+    "block",
+    "has_energy_cost_x",
+    "has_star_cost_x",
+    "upgraded",
+    "effect_var_count",
+    "effect_var_positive",
+    "effect_var_negative",
+    "keyword_count",
+    "tag_count",
+    "memory_score",
+    "price",
+    "enchantment_count",
+    "enchantment_value",
+)
+_ITEM_METADATA_FEATURES = (
+    _CARD_TYPE_FEATURES
+    + _CARD_RARITY_FEATURES
+    + _RELIC_RARITY_FEATURES
+    + len(_ITEM_NUMERIC_FEATURE_NAMES)
+)
+_CARD_ID_CODES = {
+    card_id: index for index, card_id in enumerate(CardId, start=1)
+}
+_RELIC_ID_CODES = {
+    relic_id: len(_CARD_ID_CODES) + index
+    for index, relic_id in enumerate(RelicId, start=1)
+}
+ITEM_ID_COUNT = len(_CARD_ID_CODES) + len(_RELIC_ID_CODES)
+ITEM_ID_BITS = max(1, ITEM_ID_COUNT.bit_length())
+ITEM_CANDIDATE_FEATURES = (
+    ITEM_KIND_FEATURES + ITEM_ID_BITS + _ITEM_METADATA_FEATURES
+)
+RUN_OBS_SIZE = (
+    ITEM_CANDIDATE_START + ITEM_CANDIDATE_COUNT * ITEM_CANDIDATE_FEATURES
+)
+
+_ITEM_METADATA_INDEX = {
+    name: index
+    for index, name in enumerate(
+        _ITEM_NUMERIC_FEATURE_NAMES,
+        start=_CARD_TYPE_FEATURES + _CARD_RARITY_FEATURES + _RELIC_RARITY_FEATURES,
+    )
+}
+
+
+def _normalized_item_value(value: float, scale: float) -> float:
+    return float(np.clip(value / scale, 0.0, 1.0))
+
+
+@lru_cache(maxsize=None)
+def _card_item_profile(card_id: CardId, upgraded: bool) -> tuple[float, ...]:
+    card = create_card(card_id, upgraded=upgraded)
+    features = np.zeros(_ITEM_METADATA_FEATURES, dtype=np.float32)
+    features[list(CardType).index(card.card_type)] = 1.0
+    rarity_start = _CARD_TYPE_FEATURES
+    features[rarity_start + list(CardRarity).index(card.rarity)] = 1.0
+    effect_values = tuple(card.effect_vars.values())
+    positive_effect = sum(max(value, 0) for value in effect_values)
+    negative_effect = sum(max(-value, 0) for value in effect_values)
+    values = {
+        "cost": _normalized_item_value(max(card.cost, 0), 5.0),
+        "star_cost": _normalized_item_value(card.star_cost, 6.0),
+        "damage": _normalized_item_value(card.base_damage or 0, 30.0),
+        "block": _normalized_item_value(card.base_block or 0, 30.0),
+        "has_energy_cost_x": float(card.has_energy_cost_x),
+        "has_star_cost_x": float(card.has_star_cost_x),
+        "upgraded": float(card.upgraded),
+        "effect_var_count": _normalized_item_value(len(effect_values), 10.0),
+        "effect_var_positive": _normalized_item_value(positive_effect, 30.0),
+        "effect_var_negative": _normalized_item_value(negative_effect, 30.0),
+        "keyword_count": _normalized_item_value(len(card.keywords), 10.0),
+        "tag_count": _normalized_item_value(len(card.tags), 10.0),
+    }
+    for name, value in values.items():
+        features[_ITEM_METADATA_INDEX[name]] = value
+    return tuple(float(value) for value in features)
+
+
+@lru_cache(maxsize=None)
+def _relic_item_profile(relic_id: RelicId) -> tuple[float, ...]:
+    relic = create_relic_by_name(relic_id)
+    features = np.zeros(_ITEM_METADATA_FEATURES, dtype=np.float32)
+    rarity_start = _CARD_TYPE_FEATURES + _CARD_RARITY_FEATURES
+    features[rarity_start + list(RelicRarity).index(relic.rarity)] = 1.0
+    return tuple(float(value) for value in features)
+
+
+def _coerce_relic_id(value: object) -> RelicId | None:
+    if isinstance(value, RelicId):
+        return value
+    if not isinstance(value, str):
+        return None
+    name = value.strip().replace(" ", "_").upper()
+    return RelicId.__members__.get(name)
+
+
+def _event_option_relic_id(
+    event: object, action: Mapping[str, Any]
+) -> RelicId | None:
+    option_id = action.get("option_id")
+    choices = getattr(event, "_choices", {})
+    mapped_relic = (
+        choices.get(option_id)
+        if isinstance(choices, Mapping) and isinstance(option_id, str)
+        else None
+    )
+    for value in (
+        action.get("relic_id"),
+        mapped_relic,
+        option_id,
+        action.get("label"),
+    ):
+        relic_id = _coerce_relic_id(value)
+        if relic_id is not None:
+            return relic_id
+    return None
+
 
 DEFAULT_MAX_STEPS = 10_000
 DEFAULT_MAX_COMBAT_TURNS = 200
@@ -1388,10 +1534,25 @@ class STS2RunEnv(gymnasium.Env):
                 1.0,
             )
             bonus = self.item_memory_pick_reward * floor_score
+        offered_options = []
+        for item in actions:
+            offered_option_id = item.get("option_id")
+            if not isinstance(offered_option_id, str):
+                raise TypeError("Event choice is missing a string option_id.")
+            label = item.get("label", offered_option_id)
+            description = item.get("description", "")
+            if not isinstance(label, str) or not isinstance(description, str):
+                raise TypeError("Event choice labels and descriptions must be strings.")
+            offered_options.append({
+                "option_id": offered_option_id,
+                "label": label,
+                "description": description,
+            })
         return {
             "event_id": event_id,
             "option_id": option_id,
             "label": option.get("label", option_id),
+            "offered_options": offered_options,
             "bonus_reward": bonus,
         }
 
@@ -1580,6 +1741,204 @@ class STS2RunEnv(gymnasium.Env):
     # Observation encoding
     # ------------------------------------------------------------------
 
+    def _encode_item_candidates(self, mgr: RunManager) -> np.ndarray:
+        candidates = np.zeros(
+            (ITEM_CANDIDATE_COUNT, ITEM_CANDIDATE_FEATURES),
+            dtype=np.float32,
+        )
+        phase = mgr.phase
+        if phase not in {
+            RunManager.PHASE_CARD_REWARD,
+            RunManager.PHASE_BOSS_RELIC,
+            RunManager.PHASE_SHOP,
+            RunManager.PHASE_EVENT,
+        }:
+            return candidates.reshape(-1)
+
+        actions = mgr.get_available_actions()
+        metadata_start = ITEM_KIND_FEATURES + ITEM_ID_BITS
+
+        def write_candidate(
+            slot: int,
+            kind: int,
+            item_code: int,
+            metadata: tuple[float, ...] | np.ndarray,
+        ) -> None:
+            row = candidates[slot]
+            row[kind - 1] = 1.0
+            for bit in range(ITEM_ID_BITS):
+                row[ITEM_KIND_FEATURES + bit] = float(
+                    (item_code >> bit) & 1
+                )
+            row[metadata_start:] = metadata
+
+        def write_card_candidate(slot: int, action: Mapping[str, Any]) -> None:
+            card_value = action.get("card_id")
+            if isinstance(card_value, CardId):
+                card_id = card_value
+            elif isinstance(card_value, str):
+                card_id = CardId.__members__.get(card_value)
+                if card_id is None:
+                    raise ValueError(
+                        f"Unknown card id in item candidate: {card_value!r}."
+                    )
+            else:
+                raise TypeError("Card item candidate is missing a card_id.")
+
+            upgraded = action.get("upgraded", False)
+            if not isinstance(upgraded, bool):
+                raise TypeError("Card item candidate upgraded must be a bool.")
+
+            metadata = np.asarray(
+                _card_item_profile(card_id, upgraded), dtype=np.float32
+            )
+            average_floors = self.card_memory.get(card_id.name)
+            if average_floors is not None:
+                metadata[_ITEM_METADATA_INDEX["memory_score"]] = min(
+                    max(
+                        average_floors / self.item_memory_floor_normalizer,
+                        0.0,
+                    ),
+                    1.0,
+                )
+
+            enchantments = action.get("enchantments", {})
+            if not isinstance(enchantments, Mapping):
+                raise TypeError("Card item candidate enchantments must be a mapping.")
+            enchantment_values = tuple(enchantments.values())
+            if any(
+                not isinstance(value, (int, float))
+                for value in enchantment_values
+            ):
+                raise TypeError("Card enchantment values must be numeric.")
+            metadata[_ITEM_METADATA_INDEX["enchantment_count"]] = (
+                _normalized_item_value(len(enchantment_values), 5.0)
+            )
+            metadata[_ITEM_METADATA_INDEX["enchantment_value"]] = (
+                _normalized_item_value(
+                    sum(abs(value) for value in enchantment_values),
+                    20.0,
+                )
+            )
+            price = action.get("price", 0)
+            if not isinstance(price, (int, float)):
+                raise TypeError("Item candidate price must be numeric.")
+            metadata[_ITEM_METADATA_INDEX["price"]] = (
+                _normalized_item_value(price, 1000.0)
+            )
+            write_candidate(
+                slot,
+                1,
+                _CARD_ID_CODES[card_id],
+                metadata,
+            )
+
+        def write_relic_candidate(
+            slot: int,
+            relic_id: RelicId,
+            price: int | float = 0,
+        ) -> None:
+            metadata = np.asarray(
+                _relic_item_profile(relic_id), dtype=np.float32
+            )
+            average_floors = self.relic_memory.get(relic_id.name)
+            if average_floors is not None:
+                metadata[_ITEM_METADATA_INDEX["memory_score"]] = min(
+                    max(
+                        average_floors / self.item_memory_floor_normalizer,
+                        0.0,
+                    ),
+                    1.0,
+                )
+            metadata[_ITEM_METADATA_INDEX["price"]] = (
+                _normalized_item_value(price, 1000.0)
+            )
+            write_candidate(
+                slot,
+                2,
+                _RELIC_ID_CODES[relic_id],
+                metadata,
+            )
+
+        if phase == RunManager.PHASE_CARD_REWARD:
+            for action in actions:
+                action_type = action.get("action")
+                if action_type == "pick_card":
+                    index = action.get("index")
+                    if not isinstance(index, int):
+                        raise TypeError("Pick-card action index must be an int.")
+                    if 0 <= index < _CARD_CANDIDATE_COUNT:
+                        write_card_candidate(index, action)
+                elif action_type == "pick_relic_reward":
+                    relic_id = _coerce_relic_id(action.get("relic_id"))
+                    if relic_id is None:
+                        raise ValueError(
+                            "Relic reward candidate is missing a valid relic_id."
+                        )
+                    write_relic_candidate(
+                        _SINGLE_RELIC_CANDIDATE_SLOT,
+                        relic_id,
+                    )
+
+        elif phase == RunManager.PHASE_BOSS_RELIC:
+            for action in actions:
+                if action.get("action") != "pick_relic":
+                    continue
+                index = action.get("index")
+                if not isinstance(index, int):
+                    raise TypeError("Boss relic action index must be an int.")
+                if 0 <= index < _LAYOUT.boss_relic_size:
+                    relic_id = _coerce_relic_id(action.get("relic_id"))
+                    if relic_id is None:
+                        raise ValueError(
+                            "Boss relic candidate is missing a valid relic_id."
+                        )
+                    write_relic_candidate(
+                        _BOSS_RELIC_CANDIDATE_START + index,
+                        relic_id,
+                    )
+
+        elif phase == RunManager.PHASE_SHOP:
+            buyable = [
+                action
+                for action in actions
+                if action.get("action") != "leave_shop"
+            ]
+            for index, action in enumerate(
+                buyable[:_LAYOUT.shop_size - 1]
+            ):
+                action_type = action.get("action")
+                slot = _SHOP_CANDIDATE_START + index
+                if action_type == "buy_card":
+                    write_card_candidate(slot, action)
+                elif action_type == "buy_relic":
+                    relic_id = _coerce_relic_id(action.get("relic_id"))
+                    if relic_id is None:
+                        raise ValueError(
+                            "Shop relic candidate is missing a valid relic_id."
+                        )
+                    price = action.get("price", 0)
+                    if not isinstance(price, (int, float)):
+                        raise TypeError("Shop relic price must be numeric.")
+                    write_relic_candidate(slot, relic_id, price)
+
+        elif phase == RunManager.PHASE_EVENT:
+            event_actions = [
+                action
+                for action in actions
+                if action.get("action") == "event_choice"
+            ]
+            event = getattr(mgr, "_event_model", None)
+            for index, action in enumerate(event_actions[:_LAYOUT.event_size]):
+                relic_id = _event_option_relic_id(event, action)
+                if relic_id is not None:
+                    write_relic_candidate(
+                        _EVENT_CANDIDATE_START + index,
+                        relic_id,
+                    )
+
+        return candidates.reshape(-1)
+
     def _encode_obs(self) -> np.ndarray:
         """Encode the full run state as a flat float32 vector."""
         obs = np.zeros(RUN_OBS_SIZE, dtype=np.float32)
@@ -1722,6 +2081,7 @@ class STS2RunEnv(gymnasium.Env):
                     profile_start + _CARD_UPGRADE_PROFILE_FEATURES
                 ] = profile.observation_features()
 
+        obs[ITEM_CANDIDATE_START:] = self._encode_item_candidates(mgr)
         np.clip(obs, OBS_VALUE_LOW, OBS_VALUE_HIGH, out=obs)
         return obs
 

@@ -17,7 +17,7 @@ from sts2_env.cards.factory import create_card
 from sts2_env.cards.ironclad import create_ironclad_starter_deck
 from sts2_env.cards.ironclad_basic import make_strike_ironclad
 from sts2_env.core.combat import CombatState
-from sts2_env.core.enums import CardId, CardRarity, RelicRarity
+from sts2_env.core.enums import CardId, CardRarity, CardType, RelicRarity
 from sts2_env.core.rng import Rng
 from sts2_env.gym_env.run_env import (
     STS2RunEnv,
@@ -51,6 +51,12 @@ from sts2_env.gym_env.run_env import (
     _PLAYER_SELECT_SIZE,
     _BOSS_RELIC_START,
     _BOSS_RELIC_SIZE,
+    ITEM_CANDIDATE_COUNT,
+    ITEM_CANDIDATE_FEATURES,
+    ITEM_ID_BITS,
+    ITEM_KIND_FEATURES,
+    _EVENT_CANDIDATE_START,
+    _SHOP_CANDIDATE_START,
     CARD_UPGRADE_BASE_PICK_REWARD,
     CARD_UPGRADE_EFFECT_PICK_REWARD,
     _card_upgrade_profile,
@@ -62,6 +68,7 @@ from sts2_env.run.run_manager import RunManager
 from sts2_env.run.reward_objects import RelicReward
 from sts2_env.run.run_state import PlayerState
 from sts2_env.run.shop import ShopInventory
+from sts2_env.relics.base import RelicId
 
 
 # ---------------------------------------------------------------------------
@@ -124,6 +131,13 @@ def _get_phase(env):
     if env._mgr is not None:
         return env._mgr.phase
     return None
+
+
+def _candidate_id_code(candidate):
+    return sum(
+        int(candidate[ITEM_KIND_FEATURES + bit]) << bit
+        for bit in range(ITEM_ID_BITS)
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -673,7 +687,8 @@ class TestActionMasksPerPhase:
         mgr = RunManager(
             seed=405, character_id="Ironclad", start_with_neow=True
         )
-        option = mgr.get_available_actions()[0]
+        actions = mgr.get_available_actions()
+        option = actions[0]
         event_id = mgr._event_model.event_id
         env._mgr = mgr
         env.set_event_memory({(event_id, option["option_id"]): 25.0})
@@ -699,6 +714,14 @@ class TestActionMasksPerPhase:
                 "event_id": event_id,
                 "option_id": option["option_id"],
                 "label": option["label"],
+                "offered_options": [
+                    {
+                        "option_id": action["option_id"],
+                        "label": action["label"],
+                        "description": action["description"],
+                    }
+                    for action in actions
+                ],
                 "bonus_reward": 0.05,
             }
         ]
@@ -1163,6 +1186,119 @@ class TestObservationEncoding:
     def test_obs_size_matches_constant(self, seeded_env):
         obs = seeded_env._encode_obs()
         assert obs.shape == (RUN_OBS_SIZE,)
+
+    def test_card_candidates_encode_identity_effects_and_action_slots(self, env):
+        env.card_memory["BASH"] = 25.0
+        actions = [
+            {
+                "action": "pick_card",
+                "index": 0,
+                "card_id": CardId.STRIKE_IRONCLAD.name,
+                "upgraded": False,
+            },
+            {
+                "action": "pick_card",
+                "index": 1,
+                "card_id": CardId.BASH.name,
+                "upgraded": False,
+            },
+        ]
+        manager = SimpleNamespace(
+            phase=RunManager.PHASE_CARD_REWARD,
+            get_available_actions=lambda: actions,
+        )
+
+        candidates = env._encode_item_candidates(manager).reshape(
+            ITEM_CANDIDATE_COUNT,
+            ITEM_CANDIDATE_FEATURES,
+        )
+        metadata_start = ITEM_KIND_FEATURES + ITEM_ID_BITS
+        numeric_start = (
+            metadata_start + len(CardType) + len(CardRarity) + len(RelicRarity)
+        )
+
+        assert candidates[0, 0] == 1.0
+        assert candidates[1, 0] == 1.0
+        assert _candidate_id_code(candidates[0]) == (
+            list(CardId).index(CardId.STRIKE_IRONCLAD) + 1
+        )
+        assert _candidate_id_code(candidates[1]) == (
+            list(CardId).index(CardId.BASH) + 1
+        )
+        assert candidates[2].sum() == 0.0
+        assert candidates[0, metadata_start + list(CardType).index(CardType.ATTACK)] == 1.0
+        assert candidates[0, numeric_start + 2] > 0.0
+        assert candidates[1, numeric_start + 12] == pytest.approx(0.5)
+
+    def test_neow_relic_candidates_map_to_event_action_slots(self, env):
+        relic_ids = (
+            RelicId.ANCHOR,
+            RelicId.BURNING_BLOOD,
+            RelicId.WINGED_BOOTS,
+        )
+        actions = [
+            {
+                "action": "event_choice",
+                "option_id": f"positive_{index + 1}",
+                "label": relic_id.name.replace("_", " ").title(),
+                "description": "Gain a relic",
+            }
+            for index, relic_id in enumerate(relic_ids)
+        ]
+        manager = SimpleNamespace(
+            phase=RunManager.PHASE_EVENT,
+            get_available_actions=lambda: actions,
+            _event_model=SimpleNamespace(
+                _choices={
+                    action["option_id"]: relic_id.name
+                    for action, relic_id in zip(actions, relic_ids)
+                }
+            ),
+        )
+
+        candidates = env._encode_item_candidates(manager).reshape(
+            ITEM_CANDIDATE_COUNT,
+            ITEM_CANDIDATE_FEATURES,
+        )
+
+        for index, relic_id in enumerate(relic_ids):
+            candidate = candidates[_EVENT_CANDIDATE_START + index]
+            assert candidate[0] == 0.0
+            assert candidate[1] == 1.0
+            assert _candidate_id_code(candidate) == (
+                len(CardId) + list(RelicId).index(relic_id) + 1
+            )
+
+    def test_shop_candidates_follow_buy_action_order(self, env):
+        actions = [
+            {"action": "leave_shop"},
+            {
+                "action": "buy_card",
+                "card_id": CardId.BASH.name,
+                "price": 80,
+            },
+            {
+                "action": "buy_relic",
+                "relic_id": RelicId.ANCHOR.name,
+                "price": 150,
+            },
+        ]
+        manager = SimpleNamespace(
+            phase=RunManager.PHASE_SHOP,
+            get_available_actions=lambda: actions,
+        )
+
+        candidates = env._encode_item_candidates(manager).reshape(
+            ITEM_CANDIDATE_COUNT,
+            ITEM_CANDIDATE_FEATURES,
+        )
+
+        assert _candidate_id_code(candidates[_SHOP_CANDIDATE_START]) == (
+            list(CardId).index(CardId.BASH) + 1
+        )
+        assert _candidate_id_code(candidates[_SHOP_CANDIDATE_START + 1]) == (
+            len(CardId) + list(RelicId).index(RelicId.ANCHOR) + 1
+        )
 
     def test_obs_changes_after_step(self, env):
         """Obs should change after taking a step."""

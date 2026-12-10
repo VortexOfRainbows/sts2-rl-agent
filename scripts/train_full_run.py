@@ -16,8 +16,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-from scripts.shared_weight_encoder import STS2EntityExtractor
-
 import numpy as np
 
 MAX_EPISODE_STEPS = 4_000
@@ -565,13 +563,34 @@ def train(args):
         print("Install with: pip install 'sts2-rl-agent[train]'")
         sys.exit(1)
 
+    if __package__:
+        from .shared_weight_encoder import STS2RunItemExtractor
+    else:
+        project_root = str(Path(__file__).resolve().parent.parent)
+        if project_root not in sys.path:
+            sys.path.insert(0, project_root)
+        from scripts.shared_weight_encoder import STS2RunItemExtractor
+
     print(f"Training MaskablePPO on STS2 Full Run")
     print(f"  act_count:       {args.act_count}")
     print(f"  n_envs:          {args.n_envs}")
     print(f"  total_timesteps: {args.total_timesteps}")
     print(f"  learning_rate:   {args.lr}")
     print(f"  batch_size:      {args.batch_size}")
+    print(f"  n_steps:         {args.n_steps}")
+    print(f"  n_epochs:        {args.n_epochs}")
     print(f"  gamma:           {args.gamma}")
+    print(f"  gae_lambda:      {args.gae_lambda}")
+    print(f"  clip_range:      {args.clip_range}")
+    print(f"  ent_coef:        {args.ent_coef}")
+    print(f"  vf_coef:         {args.vf_coef}")
+    print(f"  max_grad_norm:   {args.max_grad_norm}")
+    print(f"  target_kl:       {args.target_kl}")
+    print(f"  policy layers:   {args.policy_hidden_layers}")
+    print(
+        "  candidate dims:  "
+        f"global={args.global_embed_dim}, item={args.item_embed_dim}"
+    )
     print(f"  reward_shaping:  {args.reward_shaping}")
     floor_reward, act_reward = _resolve_reward_scales(
         args.floor_progression_reward,
@@ -663,19 +682,24 @@ def train(args):
             batch_size=args.batch_size,
             n_epochs=args.n_epochs,
             gamma=args.gamma,
-            gae_lambda=0.95,
-            clip_range=0.2,
+            gae_lambda=args.gae_lambda,
+            clip_range=args.clip_range,
             ent_coef=args.ent_coef,
+            vf_coef=args.vf_coef,
+            max_grad_norm=args.max_grad_norm,
+            target_kl=args.target_kl,
             verbose=1,
             tensorboard_log=str(output_dir / "tb_logs"),
             policy_kwargs=dict(
-                features_extractor_class=STS2EntityExtractor,
-                features_extractor_kwargs=dict(
-                    card_embed_dim=32,
-                    enemy_embed_dim=32,
-                    global_embed_dim=64,
+                net_arch=dict(
+                    pi=args.policy_hidden_layers,
+                    vf=args.policy_hidden_layers,
                 ),
-                net_arch=dict(pi=[256, 256], vf=[256, 256]),
+                features_extractor_class=STS2RunItemExtractor,
+                features_extractor_kwargs=dict(
+                    global_embed_dim=args.global_embed_dim,
+                    item_embed_dim=args.item_embed_dim,
+                ),
             ),
         )
 
@@ -732,7 +756,7 @@ def train(args):
     evaluate(
         model,
         act_count=args.act_count,
-        n_episodes=100,
+        n_episodes=args.final_eval_episodes,
         reward_shaping=args.reward_shaping,
         floor_progression_reward=floor_reward,
         act_completion_reward=act_reward,
@@ -1005,12 +1029,44 @@ def main():
         help="PPO epochs per update (default: 10)",
     )
     parser.add_argument(
+        "--gae-lambda", type=float, default=0.95,
+        help="GAE lambda for advantage estimation (default: 0.95)",
+    )
+    parser.add_argument(
+        "--clip-range", type=float, default=0.2,
+        help="PPO policy clipping range (default: 0.2)",
+    )
+    parser.add_argument(
         "--gamma", type=float, default=0.995,
         help="Discount factor (default: 0.995, higher for long episodes)",
     )
     parser.add_argument(
         "--ent-coef", type=float, default=0.02,
         help="Entropy coefficient (default: 0.02)",
+    )
+    parser.add_argument(
+        "--vf-coef", type=float, default=0.5,
+        help="Value-function loss coefficient (default: 0.5)",
+    )
+    parser.add_argument(
+        "--max-grad-norm", type=float, default=0.5,
+        help="Maximum gradient norm for clipping (default: 0.5)",
+    )
+    parser.add_argument(
+        "--target-kl", type=float, default=None,
+        help="Optional target KL divergence for early stopping (default: disabled)",
+    )
+    parser.add_argument(
+        "--policy-hidden-layers", type=int, nargs="+", default=[256, 256],
+        help="Hidden layer widths for the actor and critic (default: 256 256)",
+    )
+    parser.add_argument(
+        "--global-embed-dim", type=int, default=128,
+        help="Global-state feature size for the candidate encoder (default: 128)",
+    )
+    parser.add_argument(
+        "--item-embed-dim", type=int, default=32,
+        help="Per-candidate feature size for the shared encoder (default: 32)",
     )
     parser.add_argument(
         "--reward-shaping", action="store_true", default=True,
@@ -1059,6 +1115,10 @@ def main():
         help="Episodes per evaluation (default: 10)",
     )
     parser.add_argument(
+        "--final-eval-episodes", type=int, default=100,
+        help="Episodes in the final post-training evaluation (default: 100)",
+    )
+    parser.add_argument(
         "--no-progress-bar",
         action="store_true",
         help="Disable Stable-Baselines3's Rich training progress bar",
@@ -1073,7 +1133,10 @@ def main():
     )
     parser.add_argument(
         "--resume-from", type=str, default=None,
-        help="Resume training from a saved MaskablePPO .zip checkpoint",
+        help=(
+            "Resume from a candidate-aware MaskablePPO checkpoint; "
+            "checkpoints from earlier observation layouts are incompatible"
+        ),
     )
     args = parser.parse_args()
 
