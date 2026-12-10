@@ -1,0 +1,9 @@
+{
+  "requested_episodes": 2000,
+  "completed_episodes": 2003,
+  "first_episode": 6026,
+  "last_episode": 8028,
+  "start_timesteps": 1034240,
+  "end_timesteps": 1619968,
+  "checkpoint": "C:\\Users\\vorte\\Desktop\\sts2-rl-agent\\ics175_output\\full_run_3act_1000500_steps_aware\\continuation_20261210_023249_362507\\continued_model.zip"
+}
