@@ -16,6 +16,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from scripts.shared_weight_encoder import STS2EntityExtractor
+
 import numpy as np
 
 MAX_EPISODE_STEPS = 4_000
@@ -667,6 +669,12 @@ def train(args):
             verbose=1,
             tensorboard_log=str(output_dir / "tb_logs"),
             policy_kwargs=dict(
+                features_extractor_class=STS2EntityExtractor,
+                features_extractor_kwargs=dict(
+                    card_embed_dim=32,
+                    enemy_embed_dim=32,
+                    global_embed_dim=64,
+                ),
                 net_arch=dict(pi=[256, 256], vf=[256, 256]),
             ),
         )
