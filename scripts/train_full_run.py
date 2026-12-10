@@ -38,6 +38,31 @@ def _resolve_reward_scales(
     return floor_progression_reward, act_completion_reward
 
 
+def _resolve_item_memory_parameters(
+    item_memory_floor_normalizer: float | None = None,
+    item_memory_pick_reward: float | None = None,
+) -> tuple[float, float]:
+    if item_memory_floor_normalizer is None or item_memory_pick_reward is None:
+        from sts2_env.gym_env.run_env import (
+            ITEM_MEMORY_FLOOR_NORMALIZER,
+            ITEM_MEMORY_PICK_REWARD,
+        )
+
+        if item_memory_floor_normalizer is None:
+            item_memory_floor_normalizer = ITEM_MEMORY_FLOOR_NORMALIZER
+        if item_memory_pick_reward is None:
+            item_memory_pick_reward = ITEM_MEMORY_PICK_REWARD
+
+    if (
+        not np.isfinite(item_memory_floor_normalizer)
+        or item_memory_floor_normalizer <= 0.0
+    ):
+        raise ValueError("item_memory_floor_normalizer must be finite and positive.")
+    if not np.isfinite(item_memory_pick_reward) or item_memory_pick_reward < 0.0:
+        raise ValueError("item_memory_pick_reward must be finite and non-negative.")
+    return float(item_memory_floor_normalizer), float(item_memory_pick_reward)
+
+
 def make_env(
     seed: int = 0,
     act_count: int = 1,
@@ -46,9 +71,18 @@ def make_env(
     act_completion_reward: float | None = None,
     gamma: float = 0.995,
     combat_potential_weight: float = 0.1,
+    item_memory_floor_normalizer: float | None = None,
+    item_memory_pick_reward: float | None = None,
 ):
     """Create a single STS2RunEnv wrapped with ActionMasker."""
     from sts2_env.gym_env.run_env import STS2RunEnv
+
+    item_memory_floor_normalizer, item_memory_pick_reward = (
+        _resolve_item_memory_parameters(
+            item_memory_floor_normalizer,
+            item_memory_pick_reward,
+        )
+    )
 
     def _init():
         env = STS2RunEnv(
@@ -58,6 +92,8 @@ def make_env(
             act_completion_reward=act_completion_reward,
             gamma=gamma,
             combat_potential_weight=combat_potential_weight,
+            item_memory_floor_normalizer=item_memory_floor_normalizer,
+            item_memory_pick_reward=item_memory_pick_reward,
             max_steps=MAX_EPISODE_STEPS,
         )
         env.reset(seed=seed)
@@ -74,6 +110,8 @@ def make_masked_env(
     act_completion_reward: float | None = None,
     gamma: float = 0.995,
     combat_potential_weight: float = 0.1,
+    item_memory_floor_normalizer: float | None = None,
+    item_memory_pick_reward: float | None = None,
 ):
     """Create a masked env factory for vectorised envs."""
     try:
@@ -84,6 +122,13 @@ def make_masked_env(
         sys.exit(1)
 
     from sts2_env.gym_env.run_env import STS2RunEnv
+
+    item_memory_floor_normalizer, item_memory_pick_reward = (
+        _resolve_item_memory_parameters(
+            item_memory_floor_normalizer,
+            item_memory_pick_reward,
+        )
+    )
 
     def mask_fn(env):
         return env.action_masks()
@@ -96,34 +141,14 @@ def make_masked_env(
             act_completion_reward=act_completion_reward,
             gamma=gamma,
             combat_potential_weight=combat_potential_weight,
+            item_memory_floor_normalizer=item_memory_floor_normalizer,
+            item_memory_pick_reward=item_memory_pick_reward,
             max_steps=MAX_EPISODE_STEPS,
         )
         env = ActionMasker(env, mask_fn)
         return env
 
     return _init
-
-
-def get_reward_tag(
-    reward_shaping: bool,
-    floor_progression_reward: float | None = None,
-    act_completion_reward: float | None = None,
-    combat_potential_weight: float = 0.1,
-    gamma: float = 0.995,
-) -> str:
-    if not reward_shaping:
-        return "sparse_reward"
-
-    floor_reward, act_reward = _resolve_reward_scales(
-        floor_progression_reward,
-        act_completion_reward,
-    )
-    return (
-        f"reward_shaped_floor_{floor_reward:g}"
-        f"_act_{act_reward:g}"
-        f"_combat_{combat_potential_weight:g}"
-        f"_gamma_{gamma:g}"
-    ).replace(".", "p")
 
 
 def _make_floor_eval_callback(
@@ -134,11 +159,19 @@ def _make_floor_eval_callback(
     act_completion_reward: float | None = None,
     gamma: float = 0.995,
     combat_potential_weight: float = 0.1,
+    item_memory_floor_normalizer: float | None = None,
+    item_memory_pick_reward: float | None = None,
     **callback_kwargs: Any,
 ) -> Any:
     floor_reward, act_reward = _resolve_reward_scales(
         floor_progression_reward,
         act_completion_reward,
+    )
+    item_memory_floor_normalizer, item_memory_pick_reward = (
+        _resolve_item_memory_parameters(
+            item_memory_floor_normalizer,
+            item_memory_pick_reward,
+        )
     )
 
     class FloorEvalCallback(eval_callback_class):
@@ -148,6 +181,8 @@ def _make_floor_eval_callback(
             self.act_completion_reward = act_reward
             self.gamma = gamma
             self.combat_potential_weight = combat_potential_weight
+            self.item_memory_floor_normalizer = item_memory_floor_normalizer
+            self.item_memory_pick_reward = item_memory_pick_reward
             self.evaluations_floors: list[list[int]] = []
             self._current_evaluation_floors: list[int] = []
             self.evaluations_acts: list[list[int]] = []
@@ -344,8 +379,6 @@ def _make_floor_eval_callback(
 
         def save_item_reward_history(self, output_path: Path) -> None:
             from sts2_env.gym_env.run_env import (
-                ITEM_MEMORY_FLOOR_NORMALIZER,
-                ITEM_MEMORY_PICK_REWARD,
                 card_reward_bonus_multiplier,
             )
 
@@ -357,7 +390,10 @@ def _make_floor_eval_callback(
                 for item_id, (count, total_floors) in sorted(item_totals.items()):
                     average_floors = total_floors / count
                     floor_score = min(
-                        max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                        max(
+                            average_floors / self.item_memory_floor_normalizer,
+                            0.0,
+                        ),
                         1.0,
                     )
                     result.append({
@@ -365,7 +401,7 @@ def _make_floor_eval_callback(
                         "runs_in_final_inventory": count,
                         "average_floors": average_floors,
                         "final_pick_bonus": (
-                            ITEM_MEMORY_PICK_REWARD
+                            self.item_memory_pick_reward
                             * floor_score
                             * (
                                 card_reward_bonus_multiplier(item_id)
@@ -382,7 +418,10 @@ def _make_floor_eval_callback(
             ):
                 average_floors = total_floors / count
                 floor_score = min(
-                    max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                    max(
+                        average_floors / self.item_memory_floor_normalizer,
+                        0.0,
+                    ),
                     1.0,
                 )
                 final_event_memory.append({
@@ -390,7 +429,7 @@ def _make_floor_eval_callback(
                     "option_id": option_id,
                     "runs_with_option": count,
                     "average_floors": average_floors,
-                    "final_pick_bonus": ITEM_MEMORY_PICK_REWARD * floor_score,
+                    "final_pick_bonus": self.item_memory_pick_reward * floor_score,
                 })
 
             final_rest_site_memory = []
@@ -399,14 +438,17 @@ def _make_floor_eval_callback(
             ):
                 average_floors = total_floors / count
                 floor_score = min(
-                    max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                    max(
+                        average_floors / self.item_memory_floor_normalizer,
+                        0.0,
+                    ),
                     1.0,
                 )
                 final_rest_site_memory.append({
                     "option_id": option_id,
                     "runs_with_option": count,
                     "average_floors": average_floors,
-                    "final_pick_bonus": ITEM_MEMORY_PICK_REWARD * floor_score,
+                    "final_pick_bonus": self.item_memory_pick_reward * floor_score,
                 })
 
             final_card_upgrade_memory = []
@@ -415,7 +457,10 @@ def _make_floor_eval_callback(
             ):
                 average_floors = total_floors / count
                 floor_score = min(
-                    max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                    max(
+                        average_floors / self.item_memory_floor_normalizer,
+                        0.0,
+                    ),
                     1.0,
                 )
                 final_card_upgrade_memory.append({
@@ -423,13 +468,15 @@ def _make_floor_eval_callback(
                     "runs_upgraded": count,
                     "average_floors": average_floors,
                     "final_upgrade_bonus": (
-                        ITEM_MEMORY_PICK_REWARD
+                        self.item_memory_pick_reward
                         * floor_score
                         * card_reward_bonus_multiplier(card_id)
                     ),
                 })
 
             report = {
+                "item_memory_floor_normalizer": self.item_memory_floor_normalizer,
+                "item_memory_pick_reward": self.item_memory_pick_reward,
                 "training_episodes": self.training_item_reward_episodes,
                 "final_card_memory": format_item_memory(
                     self._card_floor_totals, "card_id"
@@ -494,6 +541,10 @@ def _make_floor_eval_callback(
                     act_completion_reward=self.act_completion_reward,
                     gamma=self.gamma,
                     combat_potential_weight=self.combat_potential_weight,
+                    item_memory_floor_normalizer=(
+                        self.item_memory_floor_normalizer
+                    ),
+                    item_memory_pick_reward=self.item_memory_pick_reward,
                     **save_kwargs,
                 )
             return continue_training
@@ -524,22 +575,23 @@ def train(args):
         args.floor_progression_reward,
         args.act_completion_reward,
     )
+    item_memory_floor_normalizer, item_memory_pick_reward = (
+        _resolve_item_memory_parameters(
+            getattr(args, "item_memory_floor_normalizer", None),
+            getattr(args, "item_memory_pick_reward", None),
+        )
+    )
     if args.reward_shaping:
         print(f"  floor reward:    {floor_reward}")
         print(f"  act reward:      {act_reward}")
         print(f"  combat potential: {args.combat_potential_weight}")
+    print(f"  item memory floor normalizer: {item_memory_floor_normalizer}")
+    print(f"  item memory pick reward:     {item_memory_pick_reward}")
     print(f"  output_dir:      {args.output_dir}")
     print()
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    reward_tag = get_reward_tag(
-        args.reward_shaping,
-        floor_reward,
-        act_reward,
-        args.combat_potential_weight,
-        args.gamma,
-    )
     best_model_staging_dir = output_dir / "_best_model_staging"
 
     # Create vectorised environments
@@ -553,6 +605,8 @@ def train(args):
                 act_reward,
                 gamma=args.gamma,
                 combat_potential_weight=args.combat_potential_weight,
+                item_memory_floor_normalizer=item_memory_floor_normalizer,
+                item_memory_pick_reward=item_memory_pick_reward,
             )
             for i in range(args.n_envs)
         ])
@@ -566,6 +620,8 @@ def train(args):
                 act_reward,
                 gamma=args.gamma,
                 combat_potential_weight=args.combat_potential_weight,
+                item_memory_floor_normalizer=item_memory_floor_normalizer,
+                item_memory_pick_reward=item_memory_pick_reward,
             )
         ])
 
@@ -579,6 +635,8 @@ def train(args):
             act_reward,
             gamma=args.gamma,
             combat_potential_weight=args.combat_potential_weight,
+            item_memory_floor_normalizer=item_memory_floor_normalizer,
+            item_memory_pick_reward=item_memory_pick_reward,
         )
     ])
 
@@ -622,6 +680,8 @@ def train(args):
         act_completion_reward=act_reward,
         gamma=args.gamma,
         combat_potential_weight=args.combat_potential_weight,
+        item_memory_floor_normalizer=item_memory_floor_normalizer,
+        item_memory_pick_reward=item_memory_pick_reward,
         best_model_save_path=str(best_model_staging_dir),
         log_path=str(output_dir / "eval_logs"),
         eval_freq=max(args.eval_freq // args.n_envs, 1),
@@ -644,14 +704,14 @@ def train(args):
     print(f"Training item rewards saved to: {reward_history_path}")
 
     # Save final model
-    final_path = output_dir / f"final_model_{reward_tag}"
+    final_path = output_dir / "final_model"
     model.save(str(final_path))
     print(f"\nTraining complete in {elapsed:.1f}s")
     print(f"Final model saved to: {final_path}.zip")
 
     best_model_staging_path = best_model_staging_dir / "best_model.zip"
     best_model_dir = output_dir / "best_model"
-    best_model_path = best_model_dir / f"best_model_{reward_tag}.zip"
+    best_model_path = best_model_dir / "best_model.zip"
     if best_model_staging_path.is_file():
         best_model_dir.mkdir(exist_ok=True)
         best_model_staging_path.replace(best_model_path)
@@ -676,6 +736,8 @@ def train(args):
         card_upgrade_memory=eval_callback.card_upgrade_memory,
         gamma=args.gamma,
         combat_potential_weight=args.combat_potential_weight,
+        item_memory_floor_normalizer=item_memory_floor_normalizer,
+        item_memory_pick_reward=item_memory_pick_reward,
     )
 
     train_env.close()
@@ -697,6 +759,8 @@ def evaluate(
     rest_site_memory: dict[str, float] | None = None,
     gamma: float = 0.995,
     combat_potential_weight: float = 0.1,
+    item_memory_floor_normalizer: float | None = None,
+    item_memory_pick_reward: float | None = None,
 ) -> dict[str, Any]:
     """Evaluate a trained model on the full-run environment."""
     if n_episodes < 1:
@@ -708,6 +772,12 @@ def evaluate(
     floor_reward, act_reward = _resolve_reward_scales(
         floor_progression_reward,
         act_completion_reward,
+    )
+    item_memory_floor_normalizer, item_memory_pick_reward = (
+        _resolve_item_memory_parameters(
+            item_memory_floor_normalizer,
+            item_memory_pick_reward,
+        )
     )
 
     def mask_fn(env):
@@ -721,6 +791,8 @@ def evaluate(
             act_completion_reward=act_reward,
             gamma=gamma,
             combat_potential_weight=combat_potential_weight,
+            item_memory_floor_normalizer=item_memory_floor_normalizer,
+            item_memory_pick_reward=item_memory_pick_reward,
             max_steps=MAX_EPISODE_STEPS,
             card_memory=card_memory,
             card_upgrade_memory=card_upgrade_memory,
@@ -790,6 +862,8 @@ def evaluate(
         "combat_potential_weight": (
             combat_potential_weight if reward_shaping else None
         ),
+        "item_memory_floor_normalizer": item_memory_floor_normalizer,
+        "item_memory_pick_reward": item_memory_pick_reward,
         "win_rate": win_rate,
         "act_2_reach_rate": act_2_reach_rate,
         "act_3_reach_rate": act_3_reach_rate,
@@ -831,6 +905,8 @@ def random_baseline(
     act_completion_reward: float | None = None,
     gamma: float = 0.995,
     combat_potential_weight: float = 0.1,
+    item_memory_floor_normalizer: float | None = None,
+    item_memory_pick_reward: float | None = None,
 ):
     """Run a random-action baseline for comparison."""
     from sts2_env.gym_env.run_env import STS2RunEnv
@@ -838,6 +914,12 @@ def random_baseline(
     floor_reward, act_reward = _resolve_reward_scales(
         floor_progression_reward,
         act_completion_reward,
+    )
+    item_memory_floor_normalizer, item_memory_pick_reward = (
+        _resolve_item_memory_parameters(
+            item_memory_floor_normalizer,
+            item_memory_pick_reward,
+        )
     )
 
     env = STS2RunEnv(
@@ -847,6 +929,8 @@ def random_baseline(
         act_completion_reward=act_reward,
         gamma=gamma,
         combat_potential_weight=combat_potential_weight,
+        item_memory_floor_normalizer=item_memory_floor_normalizer,
+        item_memory_pick_reward=item_memory_pick_reward,
         max_steps=MAX_EPISODE_STEPS,
     )
     rng = np.random.RandomState(42)
@@ -947,6 +1031,18 @@ def main():
         help="Scale for bounded combat-progress and health shaping (default: 0.1)",
     )
     parser.add_argument(
+        "--item-memory-floor-normalizer",
+        type=float,
+        default=None,
+        help="Floor count used to normalize item-memory scores (default: environment setting)",
+    )
+    parser.add_argument(
+        "--item-memory-pick-reward",
+        type=float,
+        default=None,
+        help="Maximum bonus reward for a remembered item pick (default: environment setting)",
+    )
+    parser.add_argument(
         "--eval-freq", type=int, default=20_000,
         help="Evaluate every N steps (default: 20000)",
     )
@@ -981,6 +1077,8 @@ def main():
             act_completion_reward=args.act_completion_reward,
             gamma=args.gamma,
             combat_potential_weight=args.combat_potential_weight,
+            item_memory_floor_normalizer=args.item_memory_floor_normalizer,
+            item_memory_pick_reward=args.item_memory_pick_reward,
         )
     else:
         # Print random baseline first for reference
@@ -993,6 +1091,8 @@ def main():
             act_completion_reward=args.act_completion_reward,
             gamma=args.gamma,
             combat_potential_weight=args.combat_potential_weight,
+            item_memory_floor_normalizer=args.item_memory_floor_normalizer,
+            item_memory_pick_reward=args.item_memory_pick_reward,
         )
         print()
         train(args)

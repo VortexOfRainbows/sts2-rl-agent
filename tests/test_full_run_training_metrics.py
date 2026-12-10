@@ -9,20 +9,7 @@ from scripts.train_full_run import (
     MAX_EPISODE_STEPS,
     _make_floor_eval_callback,
     evaluate,
-    get_reward_tag,
 )
-
-
-def test_reward_tag_includes_active_shaping_scale():
-    assert (
-        get_reward_tag(True)
-        == "reward_shaped_floor_0p02_act_0p1_combat_0p1_gamma_0p995"
-    )
-    assert (
-        get_reward_tag(True, 0.03, 0.5, 0.2, 0.9)
-        == "reward_shaped_floor_0p03_act_0p5_combat_0p2_gamma_0p9"
-    )
-    assert get_reward_tag(False) == "sparse_reward"
 
 
 class FakeEvalCallback:
@@ -99,6 +86,8 @@ def test_floor_eval_callback_saves_floors_for_each_checkpoint(tmp_path):
         assert float(evaluations["act_completion_reward"]) == 0.1
         assert float(evaluations["gamma"]) == 0.995
         assert float(evaluations["combat_potential_weight"]) == 0.1
+        assert float(evaluations["item_memory_floor_normalizer"]) == 50.0
+        assert float(evaluations["item_memory_pick_reward"]) == 0.1
 
 
 def test_card_memory_report_discounts_basic_starter_cards(tmp_path):
@@ -140,6 +129,31 @@ def test_card_memory_report_discounts_basic_starter_cards(tmp_path):
         "BASH": 0.025,
         "ANGER": 0.05,
     })
+
+
+def test_card_memory_report_uses_configured_item_memory_parameters(tmp_path):
+    callback = _make_floor_eval_callback(
+        FakeEvalCallback,
+        eval_env=None,
+        log_path=None,
+        eval_freq=1,
+        n_eval_episodes=1,
+        item_memory_floor_normalizer=25.0,
+        item_memory_pick_reward=0.2,
+    )
+    callback._card_floor_totals = {"ANGER": (1, 25)}
+    callback._card_upgrade_floor_totals = {"ANGER": (1, 25)}
+    output_path = tmp_path / "training_card_rewards.json"
+
+    callback.save_item_reward_history(output_path)
+
+    report = json.loads(output_path.read_text(encoding="utf-8"))
+    assert report["item_memory_floor_normalizer"] == 25.0
+    assert report["item_memory_pick_reward"] == 0.2
+    assert report["final_card_memory"][0]["final_pick_bonus"] == pytest.approx(0.2)
+    assert report["final_card_upgrade_memory"][0]["final_upgrade_bonus"] == (
+        pytest.approx(0.2)
+    )
 
 
 def test_floor_eval_callback_remembers_cards_by_average_floors(tmp_path):
@@ -641,6 +655,8 @@ def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
             assert kwargs["max_steps"] == MAX_EPISODE_STEPS
             assert kwargs["gamma"] == 0.995
             assert kwargs["combat_potential_weight"] == 0.1
+            assert kwargs["item_memory_floor_normalizer"] == 25.0
+            assert kwargs["item_memory_pick_reward"] == 0.2
             self.card_memory = kwargs["card_memory"]
             captured_card_memories.append(self.card_memory)
             self.card_upgrade_memory = kwargs["card_upgrade_memory"]
@@ -748,6 +764,8 @@ def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
         relic_memory=relic_memory,
         event_memory=event_memory,
         rest_site_memory=rest_site_memory,
+        item_memory_floor_normalizer=25.0,
+        item_memory_pick_reward=0.2,
     )
 
     assert captured_card_memories == [card_memory]
@@ -761,6 +779,8 @@ def test_final_evaluation_saves_win_and_act_reach_rates(tmp_path, monkeypatch):
     assert metrics["act_completion_reward"] == 0.5
     assert metrics["gamma"] == 0.995
     assert metrics["combat_potential_weight"] == 0.1
+    assert metrics["item_memory_floor_normalizer"] == 25.0
+    assert metrics["item_memory_pick_reward"] == 0.2
     assert np.isclose(metrics["mean_reward"], 0.6)
     assert metrics["act_2_reach_rate"] == 1.0
     assert metrics["act_3_reach_rate"] == 0.5

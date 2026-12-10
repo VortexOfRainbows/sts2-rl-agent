@@ -484,6 +484,10 @@ class STS2RunEnv(gymnasium.Env):
         Discount factor used by the policy; must match it for potential-based shaping.
     combat_potential_weight : float
         Scale for the bounded combat potential, enabled with reward shaping.
+    item_memory_floor_normalizer : float
+        Floor count that scales item-memory scores to the range [0, 1].
+    item_memory_pick_reward : float
+        Maximum bonus reward for a remembered item pick.
     card_memory, relic_memory : mapping[str, float] or None
         Average prior floor count per item ID, used to shape card or relic picks.
     card_upgrade_memory : mapping[str, float] or None
@@ -530,6 +534,8 @@ class STS2RunEnv(gymnasium.Env):
         relic_memory: Mapping[str, float] | None = None,
         event_memory: Mapping[tuple[str, str], float] | None = None,
         rest_site_memory: Mapping[str, float] | None = None,
+        item_memory_floor_normalizer: float = ITEM_MEMORY_FLOOR_NORMALIZER,
+        item_memory_pick_reward: float = ITEM_MEMORY_PICK_REWARD,
     ):
         super().__init__()
 
@@ -554,8 +560,19 @@ class STS2RunEnv(gymnasium.Env):
             raise ValueError("gamma must be between 0 and 1.")
         if not combat_potential_weight >= 0.0:
             raise ValueError("combat_potential_weight must be non-negative.")
+        if (
+            not np.isfinite(item_memory_floor_normalizer)
+            or item_memory_floor_normalizer <= 0.0
+        ):
+            raise ValueError(
+                "item_memory_floor_normalizer must be finite and positive."
+            )
+        if not np.isfinite(item_memory_pick_reward) or item_memory_pick_reward < 0.0:
+            raise ValueError("item_memory_pick_reward must be finite and non-negative.")
         self.gamma = gamma
         self.combat_potential_weight = combat_potential_weight
+        self.item_memory_floor_normalizer = item_memory_floor_normalizer
+        self.item_memory_pick_reward = item_memory_pick_reward
         self.run_state = run_state
         self.start_with_neow = start_with_neow
         self.card_memory = dict(card_memory or {})
@@ -1015,11 +1032,11 @@ class STS2RunEnv(gymnasium.Env):
         bonus = 0.0
         if average_floors is not None:
             floor_score = min(
-                max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                max(average_floors / self.item_memory_floor_normalizer, 0.0),
                 1.0,
             )
             bonus = (
-                ITEM_MEMORY_PICK_REWARD
+                self.item_memory_pick_reward
                 * floor_score
                 * card_reward_bonus_multiplier(card_id)
             )
@@ -1036,10 +1053,10 @@ class STS2RunEnv(gymnasium.Env):
             bonus = 0.0
             if average_floors is not None:
                 floor_score = min(
-                    max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                    max(average_floors / self.item_memory_floor_normalizer, 0.0),
                     1.0,
                 )
-                bonus = ITEM_MEMORY_PICK_REWARD * floor_score
+                bonus = self.item_memory_pick_reward * floor_score
             self._relic_reward_picks.append({
                 "relic_id": relic_id,
                 "bonus_reward": bonus,
@@ -1265,10 +1282,10 @@ class STS2RunEnv(gymnasium.Env):
         floor_score = 0.0
         if average_floors is not None:
             floor_score = min(
-                max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                max(average_floors / self.item_memory_floor_normalizer, 0.0),
                 1.0,
             )
-        bonus = ITEM_MEMORY_PICK_REWARD * floor_score
+        bonus = self.item_memory_pick_reward * floor_score
         offered_options = [
             {
                 "option_id": item["option_id"],
@@ -1367,10 +1384,10 @@ class STS2RunEnv(gymnasium.Env):
         bonus = 0.0
         if average_floors is not None:
             floor_score = min(
-                max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
+                max(average_floors / self.item_memory_floor_normalizer, 0.0),
                 1.0,
             )
-            bonus = ITEM_MEMORY_PICK_REWARD * floor_score
+            bonus = self.item_memory_pick_reward * floor_score
         return {
             "event_id": event_id,
             "option_id": option_id,
@@ -1492,13 +1509,13 @@ class STS2RunEnv(gymnasium.Env):
                 if average_floors is not None:
                     floor_score = min(
                         max(
-                            average_floors / ITEM_MEMORY_FLOOR_NORMALIZER,
+                            average_floors / self.item_memory_floor_normalizer,
                             0.0,
                         ),
                         1.0,
                     )
                     memory_card_bonus = (
-                        ITEM_MEMORY_PICK_REWARD
+                        self.item_memory_pick_reward
                         * floor_score
                         * bonus_multiplier
                     )
@@ -1634,7 +1651,7 @@ class STS2RunEnv(gymnasium.Env):
                     if average_floors is not None:
                         obs[memory_start + index] = min(
                             max(
-                                average_floors / ITEM_MEMORY_FLOOR_NORMALIZER,
+                                average_floors / self.item_memory_floor_normalizer,
                                 0.0,
                             ),
                             1.0,
@@ -1659,7 +1676,7 @@ class STS2RunEnv(gymnasium.Env):
                     if average_floors is not None:
                         obs[memory_start + index] = min(
                             max(
-                                average_floors / ITEM_MEMORY_FLOOR_NORMALIZER,
+                                average_floors / self.item_memory_floor_normalizer,
                                 0.0,
                             ),
                             1.0,
@@ -1682,7 +1699,7 @@ class STS2RunEnv(gymnasium.Env):
                     obs[memory_start + index] = min(
                         max(
                             average_floors
-                            / ITEM_MEMORY_FLOOR_NORMALIZER
+                            / self.item_memory_floor_normalizer
                             * card_reward_bonus_multiplier(
                                 option.card.card_id
                             ),

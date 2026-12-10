@@ -577,6 +577,21 @@ class TestActionMasksPerPhase:
         assert card_reward_bonus_multiplier("BASH") == 0.5
         assert card_reward_bonus_multiplier("ANGER") == 1.0
 
+    def test_item_memory_parameters_control_pick_bonus(self):
+        env = STS2RunEnv(
+            item_memory_floor_normalizer=25.0,
+            item_memory_pick_reward=0.2,
+        )
+        env.set_card_memory({"ANGER": 25.0})
+        actions = [{"action": "pick_card", "index": 0, "card_id": "ANGER"}]
+
+        assert env._card_memory_pick_record(actions, 0)["bonus_reward"] == (
+            pytest.approx(0.2)
+        )
+
+        with pytest.raises(ValueError, match="item_memory_floor_normalizer"):
+            STS2RunEnv(item_memory_floor_normalizer=0.0)
+
     def test_card_reward_skip_records_all_offered_cards(self, env):
         from sts2_env.run.reward_objects import CardReward
 
