@@ -641,12 +641,35 @@ def plot_continuation_training(
     fig.tight_layout()
     plt.show()
 
-    evaluation_path = latest_continuation / "eval_logs" / "evaluations.npz"
+    continuation_log_dir = latest_continuation / "eval_logs"
+    continuation_evaluation_path = next(
+        (
+            path
+            for path in (
+                continuation_log_dir / "evaluations.npz",
+                continuation_log_dir / "evaluations.npz" / "evaluations.npz",
+            )
+            if path.is_file()
+        ),
+        None,
+    )
+    evaluation_paths = [
+        (output_dir / "eval_logs" / "evaluations.npz", "Original training")
+    ]
+    if continuation_evaluation_path is not None:
+        evaluation_paths.append((continuation_evaluation_path, "Continuation"))
+
+    evaluation_metadata_keys = (
+        "reward_shaping",
+        "floor_progression_reward",
+        "act_completion_reward",
+        "gamma",
+        "combat_potential_weight",
+        "item_memory_floor_normalizer",
+        "item_memory_pick_reward",
+    )
     evaluation_sources = []
-    for path, label in (
-        (output_dir / "eval_logs" / "evaluations.npz", "Original training"),
-        (evaluation_path, "Continuation"),
-    ):
+    for path, label in evaluation_paths:
         if not path.is_file():
             continue
         with np.load(path) as evaluations:
@@ -663,6 +686,11 @@ def plot_continuation_training(
                 if "act_indices_reached" in evaluations.files
                 else None
             )
+            reward_metadata = {
+                key: evaluations[key].item()
+                for key in evaluation_metadata_keys
+                if key in evaluations.files
+            }
         if len(source_timesteps) == 0:
             continue
         if (
@@ -697,6 +725,7 @@ def plot_continuation_training(
                 "label": label,
                 "timesteps": source_timesteps,
                 "mean_rewards": source_rewards.mean(axis=1),
+                "std_rewards": source_rewards.std(axis=1),
                 "mean_floors": source_floors.mean(axis=1),
                 "win_rates": (
                     source_successes.mean(axis=1) * 100
@@ -704,6 +733,7 @@ def plot_continuation_training(
                     else None
                 ),
                 "acts": source_acts,
+                "reward_metadata": reward_metadata,
             }
         )
 
@@ -714,14 +744,42 @@ def plot_continuation_training(
         )
         return
 
+    if len(evaluation_sources) > 1:
+        original_metadata = evaluation_sources[0]["reward_metadata"]
+        continuation_metadata = evaluation_sources[1]["reward_metadata"]
+        for key in evaluation_metadata_keys:
+            original_value = original_metadata.get(key)
+            continuation_value = continuation_metadata.get(key)
+            if original_value is None or continuation_value is None:
+                continue
+            if isinstance(original_value, (int, float, np.number)) and isinstance(
+                continuation_value, (int, float, np.number)
+            ):
+                values_match = np.isclose(original_value, continuation_value)
+            else:
+                values_match = original_value == continuation_value
+            if not values_match:
+                raise ValueError(
+                    "Original and continuation evaluation reward settings differ "
+                    f"for {key}: {original_value!r} != {continuation_value!r}."
+                )
+
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
     has_win_rates = False
     has_act_rates = False
     for source in evaluation_sources:
         label = source["label"]
         timesteps = source["timesteps"]
-        axes[0, 0].plot(
+        reward_line, = axes[0, 0].plot(
             timesteps, source["mean_rewards"], marker="o", label=label
+        )
+        axes[0, 0].fill_between(
+            timesteps,
+            source["mean_rewards"] - source["std_rewards"],
+            source["mean_rewards"] + source["std_rewards"],
+            color=reward_line.get_color(),
+            alpha=0.2,
+            label=f"{label}: one standard deviation",
         )
         axes[0, 1].plot(timesteps, source["mean_floors"], marker="o", label=label)
         if source["win_rates"] is not None:
@@ -746,7 +804,14 @@ def plot_continuation_training(
                 )
                 has_act_rates = True
     axes[0, 0].set_title("Evaluation reward")
-    axes[0, 0].set_ylabel("Mean episode reward")
+    reward_shaping = evaluation_sources[0]["reward_metadata"].get(
+        "reward_shaping"
+    )
+    if reward_shaping is None:
+        reward_scale_label = "scale not recorded"
+    else:
+        reward_scale_label = "shaped" if reward_shaping else "unshaped"
+    axes[0, 0].set_ylabel(f"Mean episode reward ({reward_scale_label})")
     axes[0, 1].set_title("Average floor reached")
     axes[0, 1].set_ylabel("Mean total floor")
     axes[1, 0].set_title("Evaluation win rate")
