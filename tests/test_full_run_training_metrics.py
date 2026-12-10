@@ -3,6 +3,7 @@ import sys
 from types import ModuleType, SimpleNamespace
 
 import numpy as np
+import pytest
 
 from scripts.train_full_run import (
     MAX_EPISODE_STEPS,
@@ -98,6 +99,47 @@ def test_floor_eval_callback_saves_floors_for_each_checkpoint(tmp_path):
         assert float(evaluations["act_completion_reward"]) == 0.1
         assert float(evaluations["gamma"]) == 0.995
         assert float(evaluations["combat_potential_weight"]) == 0.1
+
+
+def test_card_memory_report_discounts_basic_starter_cards(tmp_path):
+    callback = _make_floor_eval_callback(
+        FakeEvalCallback,
+        eval_env=None,
+        log_path=None,
+        eval_freq=1,
+        n_eval_episodes=1,
+    )
+    card_totals = {
+        "STRIKE_IRONCLAD": (1, 25),
+        "DEFEND_IRONCLAD": (1, 25),
+        "BASH": (1, 25),
+        "ANGER": (1, 25),
+    }
+    callback._card_floor_totals = dict(card_totals)
+    callback._card_upgrade_floor_totals = dict(card_totals)
+    output_path = tmp_path / "training_card_rewards.json"
+
+    callback.save_item_reward_history(output_path)
+
+    report = json.loads(output_path.read_text(encoding="utf-8"))
+    assert {
+        item["card_id"]: item["final_pick_bonus"]
+        for item in report["final_card_memory"]
+    } == pytest.approx({
+        "STRIKE_IRONCLAD": 0.005,
+        "DEFEND_IRONCLAD": 0.005,
+        "BASH": 0.025,
+        "ANGER": 0.05,
+    })
+    assert {
+        item["card_id"]: item["final_upgrade_bonus"]
+        for item in report["final_card_upgrade_memory"]
+    } == pytest.approx({
+        "STRIKE_IRONCLAD": 0.005,
+        "DEFEND_IRONCLAD": 0.005,
+        "BASH": 0.025,
+        "ANGER": 0.05,
+    })
 
 
 def test_floor_eval_callback_remembers_cards_by_average_floors(tmp_path):

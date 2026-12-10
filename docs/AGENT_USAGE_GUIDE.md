@@ -121,20 +121,26 @@ by its average floors reached and normalized by 50. Rest-site history is keyed b
 option ID, and Smith decisions also record the card upgraded. Upgraded card IDs have
 their own memory: upgrading a card with prior history adds an additional bonus of
 up to +0.1, scaled by the average floors reached in runs where that card was upgraded.
+Card-history bonuses for Basic-rarity starter cards are discounted: Strike- and
+Defend-tagged cards receive 10% of the normal card-history bonus, and other Basic
+cards receive 50%. The same multipliers scale Smith's base and upgrade-impact
+bonuses, as well as the remembered Smith score shown to the policy. This reduces
+card-specific reward shaping only; the run-wide floor-progression reward is unchanged.
 Rest-site decisions record actual HP restored in `hp_healed`; Smith upgrades include
 the selected card ID, instance ID, upgrade state, upgrade-effect profile, and
 enchantments in `upgraded_cards`.
-The policy receives a soft +0.1 rest-site preference reward for any offered option
-other than Heal when above 50% of max HP, and for Heal at or below 50%. All options
-remain available; the report records the HP, preferred options, and preference bonus
-for each rest-site decision.
+The policy receives a soft +0.5 rest-site preference reward for any offered option
+other than Heal when above 50% of max HP, and +0.1 for Heal at or below 50%. All
+options remain available; the report records the HP, preferred options, and preference
+bonus for each rest-site decision.
 While choosing a Smith upgrade, each of the 114 card-choice slots exposes its
 remembered score, a 10-bit card identity, and an 11-feature profile describing
 whether it can be upgraded, a bounded upgrade-impact estimate, and changes to
 damage, block, costs, effect variables, keywords, and tags. Choosing a successfully
 upgraded card adds a +0.01 bonus plus up to +0.05 based on the impact estimate,
-in addition to its historical card-specific bonus. The impact estimate is a
-bounded shaping heuristic, not a substitute for run outcomes. Training workers
+in addition to its historical card-specific bonus; all three are reduced by the
+starter-card multipliers above. The impact estimate is a bounded shaping heuristic,
+not a substitute for run outcomes. Training workers
 and checkpoint evaluation share the historical memory; it starts empty in each
 training process and is not saved with the model.
 Four observation features expose the learned floor score for the currently offered

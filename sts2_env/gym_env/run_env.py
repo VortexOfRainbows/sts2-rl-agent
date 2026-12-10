@@ -84,7 +84,7 @@ from sts2_env.core.constants import (
     MAX_ENEMIES,
     MAX_HAND_SIZE,
 )
-from sts2_env.core.enums import CardId, RoomType
+from sts2_env.core.enums import CardId, CardRarity, CardTag, RoomType
 from sts2_env.gym_env.action_space import (
     action_to_card_and_target,
     action_to_potion_and_target,
@@ -290,8 +290,11 @@ COMBAT_POTENTIAL_WEIGHT = 0.1
 DEFAULT_REWARD_GAMMA = 0.995
 REST_SITE_HP_THRESHOLD = 0.5
 REST_SITE_HP_PREFERENCE_REWARD = 0.1
+REST_SITE_NON_HEAL_HP_PREFERENCE_REWARD = 0.5
 CARD_UPGRADE_BASE_PICK_REWARD = 0.01
 CARD_UPGRADE_EFFECT_PICK_REWARD = 0.05
+STARTER_CARD_BONUS_MULTIPLIER = 0.5
+STARTER_STRIKE_DEFEND_BONUS_MULTIPLIER = 0.1
 
 _REWARD_COMPONENTS = (
     "card_memory",
@@ -357,6 +360,26 @@ class _CardUpgradeProfile:
 
 def _normalize_upgrade_delta(value: int, scale: float) -> float:
     return float(np.clip(value / scale, -1.0, 1.0))
+
+
+@lru_cache(maxsize=None)
+def _card_reward_bonus_multiplier(card_id: CardId) -> float:
+    card = create_card(card_id)
+    if card.rarity == CardRarity.BASIC and (
+        CardTag.STRIKE in card.tags or CardTag.DEFEND in card.tags
+    ):
+        return STARTER_STRIKE_DEFEND_BONUS_MULTIPLIER
+    if card.rarity == CardRarity.BASIC:
+        return STARTER_CARD_BONUS_MULTIPLIER
+    return 1.0
+
+
+def card_reward_bonus_multiplier(card_id: str | CardId) -> float:
+    if isinstance(card_id, str):
+        card_id = CardId.__members__.get(card_id)
+        if card_id is None:
+            return 1.0
+    return _card_reward_bonus_multiplier(card_id)
 
 
 @lru_cache(maxsize=None)
@@ -982,7 +1005,11 @@ class STS2RunEnv(gymnasium.Env):
                 max(average_floors / ITEM_MEMORY_FLOOR_NORMALIZER, 0.0),
                 1.0,
             )
-            bonus = ITEM_MEMORY_PICK_REWARD * floor_score
+            bonus = (
+                ITEM_MEMORY_PICK_REWARD
+                * floor_score
+                * card_reward_bonus_multiplier(card_id)
+            )
         return {"card_id": card_id, "bonus_reward": bonus}
 
     def _record_new_relic_rewards(self, previous_relic_ids: set[str]) -> float:
@@ -1212,10 +1239,13 @@ class STS2RunEnv(gymnasium.Env):
             if hp_ratio > REST_SITE_HP_THRESHOLD
             else (["HEAL"] if "HEAL" in offered_option_ids else [])
         )
+        preference_reward = (
+            REST_SITE_NON_HEAL_HP_PREFERENCE_REWARD
+            if hp_ratio > REST_SITE_HP_THRESHOLD
+            else REST_SITE_HP_PREFERENCE_REWARD
+        )
         hp_preference_bonus = (
-            REST_SITE_HP_PREFERENCE_REWARD
-            if option_id in preferred_option_ids
-            else 0.0
+            preference_reward if option_id in preferred_option_ids else 0.0
         )
 
         average_floors = self.rest_site_memory.get(option_id)
@@ -1444,6 +1474,7 @@ class STS2RunEnv(gymnasium.Env):
                 card_id = card.card_id.name
                 profile = _card_upgrade_profile(card.card_id)
                 average_floors = self.card_upgrade_memory.get(card_id)
+                bonus_multiplier = card_reward_bonus_multiplier(card_id)
                 memory_card_bonus = 0.0
                 if average_floors is not None:
                     floor_score = min(
@@ -1453,10 +1484,18 @@ class STS2RunEnv(gymnasium.Env):
                         ),
                         1.0,
                     )
-                    memory_card_bonus = ITEM_MEMORY_PICK_REWARD * floor_score
-                base_bonus = CARD_UPGRADE_BASE_PICK_REWARD
+                    memory_card_bonus = (
+                        ITEM_MEMORY_PICK_REWARD
+                        * floor_score
+                        * bonus_multiplier
+                    )
+                base_bonus = (
+                    CARD_UPGRADE_BASE_PICK_REWARD * bonus_multiplier
+                )
                 effect_card_bonus = (
-                    CARD_UPGRADE_EFFECT_PICK_REWARD * profile.value_score
+                    CARD_UPGRADE_EFFECT_PICK_REWARD
+                    * profile.value_score
+                    * bonus_multiplier
                 )
                 card_bonus = (
                     memory_card_bonus + base_bonus + effect_card_bonus
@@ -1629,7 +1668,11 @@ class STS2RunEnv(gymnasium.Env):
                 if average_floors is not None:
                     obs[memory_start + index] = min(
                         max(
-                            average_floors / ITEM_MEMORY_FLOOR_NORMALIZER,
+                            average_floors
+                            / ITEM_MEMORY_FLOOR_NORMALIZER
+                            * card_reward_bonus_multiplier(
+                                option.card.card_id
+                            ),
                             0.0,
                         ),
                         1.0,

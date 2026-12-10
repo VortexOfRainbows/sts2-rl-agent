@@ -54,6 +54,7 @@ from sts2_env.gym_env.run_env import (
     CARD_UPGRADE_BASE_PICK_REWARD,
     CARD_UPGRADE_EFFECT_PICK_REWARD,
     _card_upgrade_profile,
+    card_reward_bonus_multiplier,
 )
 from sts2_env.cards.regent import make_gather_light
 from sts2_env.monsters.act1_weak import create_shrinker_beetle
@@ -548,6 +549,34 @@ class TestActionMasksPerPhase:
         ]
         json.dumps(final_info["card_reward_decisions"])
 
+    def test_starter_card_history_bonuses_are_discounted(self, env):
+        env.set_card_memory({
+            "STRIKE_IRONCLAD": 25.0,
+            "DEFEND_IRONCLAD": 25.0,
+            "BASH": 25.0,
+            "ANGER": 25.0,
+        })
+        actions = [
+            {"action": "pick_card", "index": index, "card_id": card_id}
+            for index, card_id in enumerate(
+                (
+                    "STRIKE_IRONCLAD",
+                    "DEFEND_IRONCLAD",
+                    "BASH",
+                    "ANGER",
+                )
+            )
+        ]
+
+        assert [
+            env._card_memory_pick_record(actions, index)["bonus_reward"]
+            for index in range(len(actions))
+        ] == pytest.approx([0.005, 0.005, 0.025, 0.05])
+        assert card_reward_bonus_multiplier("STRIKE_IRONCLAD") == 0.1
+        assert card_reward_bonus_multiplier("DEFEND_IRONCLAD") == 0.1
+        assert card_reward_bonus_multiplier("BASH") == 0.5
+        assert card_reward_bonus_multiplier("ANGER") == 1.0
+
     def test_card_reward_skip_records_all_offered_cards(self, env):
         from sts2_env.run.reward_objects import CardReward
 
@@ -702,14 +731,14 @@ class TestActionMasksPerPhase:
         )
 
     @pytest.mark.parametrize(
-        ("hp_ratio", "action_offset", "preferred_option"),
+        ("hp_ratio", "action_offset", "preferred_option", "expected_bonus"),
         [
-            (0.75, 1, "SMITH"),
-            (0.5, 0, "HEAL"),
+            (0.75, 1, "SMITH", 0.5),
+            (0.5, 0, "HEAL", 0.1),
         ],
     )
-    def test_rest_site_hp_threshold_softly_rewards_preferred_option(
-        self, env, hp_ratio, action_offset, preferred_option
+    def test_rest_site_hp_threshold_rewards_preferred_option(
+        self, env, hp_ratio, action_offset, preferred_option, expected_bonus
     ):
         env.reset(seed=42)
         mgr = RunManager(seed=409, character_id="Ironclad")
@@ -726,18 +755,18 @@ class TestActionMasksPerPhase:
             _REST_START + action_offset
         )
 
-        assert reward == pytest.approx(0.1)
+        assert reward == pytest.approx(expected_bonus)
         assert not terminated
         assert not truncated
         assert info["reward_components"]["rest_site_hp_preference"] == (
-            pytest.approx(0.1)
+            pytest.approx(expected_bonus)
         )
         record = env._rest_site_decisions[0]
         assert record["option_id"] == preferred_option
         assert record["hp_before"] == player.max_hp * hp_ratio
         assert record["max_hp_before"] == player.max_hp
         assert record["hp_threshold_preferred_option"] == preferred_option
-        assert record["hp_preference_bonus"] == pytest.approx(0.1)
+        assert record["hp_preference_bonus"] == pytest.approx(expected_bonus)
 
         mgr.run_state.lose_run()
 
@@ -766,7 +795,7 @@ class TestActionMasksPerPhase:
             )
             assert record is not None
             assert option_id in record["hp_threshold_preferred_options"]
-            assert record["hp_preference_bonus"] == pytest.approx(0.1)
+            assert record["hp_preference_bonus"] == pytest.approx(0.5)
             assert "HEAL" not in record["hp_threshold_preferred_options"]
 
         player.current_hp = int(player.max_hp * 0.5)
@@ -809,6 +838,9 @@ class TestActionMasksPerPhase:
         selected_card = mgr.run_state.pending_choice.options[
             choice_action["index"]
         ].card
+        bonus_multiplier = card_reward_bonus_multiplier(
+            selected_card.card_id
+        )
         expected_upgrade = {
             "card_id": card_id,
             "instance_id": int(selected_card.instance_id),
@@ -821,7 +853,9 @@ class TestActionMasksPerPhase:
         env.set_card_upgrade_memory({card_id: 25.0})
         obs = env._encode_obs()
         memory_start = _CARD_UPGRADE_MEMORY_START
-        assert obs[memory_start + choice_action["index"]] == pytest.approx(0.5)
+        assert obs[memory_start + choice_action["index"]] == pytest.approx(
+            0.5 * bonus_multiplier
+        )
         detail_start = (
             _CARD_UPGRADE_DETAIL_START
             + choice_action["index"] * _CARD_UPGRADE_SLOT_FEATURES
@@ -859,11 +893,11 @@ class TestActionMasksPerPhase:
         assert smith_pick["option_id"] == "SMITH"
         assert card_id in smith_pick["upgraded_card_ids"]
         assert smith_pick["upgraded_cards"] == [expected_upgrade]
-        expected_memory_bonus = 0.05
+        expected_memory_bonus = 0.05 * bonus_multiplier
         expected_effect_bonus = (
             CARD_UPGRADE_BASE_PICK_REWARD
             + CARD_UPGRADE_EFFECT_PICK_REWARD * upgrade_profile.value_score
-        )
+        ) * bonus_multiplier
         assert upgrade_reward == pytest.approx(
             expected_memory_bonus + expected_effect_bonus
         )
@@ -883,10 +917,12 @@ class TestActionMasksPerPhase:
             expected_memory_bonus
         )
         assert upgrade_pick["base_bonus_reward"] == pytest.approx(
-            CARD_UPGRADE_BASE_PICK_REWARD
+            CARD_UPGRADE_BASE_PICK_REWARD * bonus_multiplier
         )
         assert upgrade_pick["upgrade_effect_bonus_reward"] == pytest.approx(
-            CARD_UPGRADE_EFFECT_PICK_REWARD * upgrade_profile.value_score
+            CARD_UPGRADE_EFFECT_PICK_REWARD
+            * upgrade_profile.value_score
+            * bonus_multiplier
         )
         assert upgrade_pick["bonus_reward"] == pytest.approx(
             expected_memory_bonus + expected_effect_bonus

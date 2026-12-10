@@ -36,7 +36,8 @@ from sts2_env.cards.regent import (
 from sts2_env.cards.status import make_minion_dive_bomb, make_minion_sacrifice, make_minion_strike
 from sts2_env.core.combat import CombatState
 from sts2_env.core.creature import Creature
-from sts2_env.core.enums import CardId, CombatSide, PowerId
+from sts2_env.core.damage import calculate_damage
+from sts2_env.core.enums import CardId, CombatSide, PowerId, ValueProp
 from sts2_env.core.rng import Rng
 from sts2_env.monsters.act1_weak import create_shrinker_beetle
 from sts2_env.powers.base import PowerInstance
@@ -416,6 +417,16 @@ class TestRegentParity:
         assert enemy.get_power_amount(PowerId.CONQUEROR) == 1
         blade = next(card for card in combat.hand if card.card_id == CardId.SOVEREIGN_BLADE)
         assert blade.base_damage == 13
+
+    def test_conqueror_damage_hook_handles_attacks_without_card_source(self):
+        combat = _make_combat()
+        enemy = combat.enemies[0]
+        combat.apply_power_to(combat.player, PowerId.CONQUEROR, 1)
+
+        assert combat.active_card_source is None
+        assert calculate_damage(
+            7, enemy, combat.player, ValueProp.MOVE, combat
+        ) == 7
 
     def test_convergence_applies_retain_energy_and_star_next_turn_powers(self):
         """Matches Convergence.cs: apply RetainHand, EnergyNextTurn, and StarNextTurn."""

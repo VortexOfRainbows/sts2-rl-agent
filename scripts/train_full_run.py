@@ -346,6 +346,7 @@ def _make_floor_eval_callback(
             from sts2_env.gym_env.run_env import (
                 ITEM_MEMORY_FLOOR_NORMALIZER,
                 ITEM_MEMORY_PICK_REWARD,
+                card_reward_bonus_multiplier,
             )
 
             def format_item_memory(
@@ -363,7 +364,15 @@ def _make_floor_eval_callback(
                         item_key: item_id,
                         "runs_in_final_inventory": count,
                         "average_floors": average_floors,
-                        "final_pick_bonus": ITEM_MEMORY_PICK_REWARD * floor_score,
+                        "final_pick_bonus": (
+                            ITEM_MEMORY_PICK_REWARD
+                            * floor_score
+                            * (
+                                card_reward_bonus_multiplier(item_id)
+                                if item_key == "card_id"
+                                else 1.0
+                            )
+                        ),
                     })
                 return result
 
@@ -413,7 +422,11 @@ def _make_floor_eval_callback(
                     "card_id": card_id,
                     "runs_upgraded": count,
                     "average_floors": average_floors,
-                    "final_upgrade_bonus": ITEM_MEMORY_PICK_REWARD * floor_score,
+                    "final_upgrade_bonus": (
+                        ITEM_MEMORY_PICK_REWARD
+                        * floor_score
+                        * card_reward_bonus_multiplier(card_id)
+                    ),
                 })
 
             report = {
