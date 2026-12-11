@@ -26,7 +26,7 @@ class STS2EntityExtractor(BaseFeaturesExtractor):
         num_hand_slots: int = 10,
         pile_slice: slice = slice(61, 67),      # 6 pile slots
         enemy_slice: slice = slice(67, 217),    # 150 enemies
-        num_enemy_slots: int = 6,
+        num_enemy_slots: int = 5,
         run_slice: slice = slice(217, 237),      # 20 run-level features
         card_embed_dim: int = 32,
         enemy_embed_dim: int = 32,
